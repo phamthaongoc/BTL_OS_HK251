@@ -34,6 +34,7 @@ static enum ins_opcode_t get_opcode(char * opt) {
 
 struct pcb_t * load(const char * path) {
 	/* Create new PCB for the new process */
+	printf("Loading...\n");
 	struct pcb_t * proc = (struct pcb_t * )malloc(sizeof(struct pcb_t));
 	proc->pid = avail_pid;
 	avail_pid++;
@@ -98,6 +99,7 @@ struct pcb_t * load(const char * path) {
 			exit(1);
 		}
 	}
+	printf("End loading!\n");
 	return proc;
 }
 

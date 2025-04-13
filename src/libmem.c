@@ -249,7 +249,7 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
      * with operation SYSMEM_SWP_OP
      */
     pte_set_swap(&mm->pgd[vicpgn], 0 ,swpfpn);
-    pte_set_invalid(&mm->pgd[vicpgn]);
+
     int tgtfpn = PAGING_PTE_SWP(pte);
     /* TODO copy target frame form swap to mem 
     //regs.a1 =...
@@ -267,7 +267,6 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     //pte_set_swap() 
     //mm->pgd;
     pte_set_fpn(&mm->pgd[pgn], vicfpn);
-    pte_set_present(&mm->pgd[pgn]);
 
     /* Update its online status of the target page */
     //pte_set_fpn() &
