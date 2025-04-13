@@ -65,10 +65,12 @@ int run(struct pcb_t *proc)
 	{
 		return 1;
 	}
-
+	printf("Start process %d\n",proc->pc);
 	struct inst_t ins = proc->code->text[proc->pc];
+	//printf ("opcode: %d\n", proc->code->text[proc->pc].opcode);
 	proc->pc++;
 	int stat = 1;
+	
 switch (ins.opcode)
 	{
 	case CALC:

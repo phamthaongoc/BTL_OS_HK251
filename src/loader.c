@@ -34,15 +34,16 @@ static enum ins_opcode_t get_opcode(char * opt) {
 
 struct pcb_t * load(const char * path) {
 	/* Create new PCB for the new process */
-	printf("Loading...\n");
+	//printf("Loading...\n");
 	struct pcb_t * proc = (struct pcb_t * )malloc(sizeof(struct pcb_t));
 	proc->pid = avail_pid;
+	
 	avail_pid++;
 	proc->page_table =
 		(struct page_table_t*)malloc(sizeof(struct page_table_t));
 	proc->bp = PAGE_SIZE;
 	proc->pc = 0;
-
+	//printf("proc->pid: %d, proc->bp: %d, proc->pc: %d \n", proc->pid, proc->bp, proc->pc);
 	/* Read process code from file */
 	FILE * file;
 	if ((file = fopen(path, "r")) == NULL) {
@@ -53,6 +54,7 @@ struct pcb_t * load(const char * path) {
 	char opcode[10];
 	proc->code = (struct code_seg_t*)malloc(sizeof(struct code_seg_t));
 	fscanf(file, "%u %u", &proc->priority, &proc->code->size);
+	//printf("size code: %d\n", proc->code->size);
 	proc->code->text = (struct inst_t*)malloc(
 		sizeof(struct inst_t) * proc->code->size
 	);
@@ -61,6 +63,7 @@ struct pcb_t * load(const char * path) {
 	for (i = 0; i < proc->code->size; i++) {
 		fscanf(file, "%s", opcode);
 		proc->code->text[i].opcode = get_opcode(opcode);
+		//printf ("opcode: %d\n", proc->code->text[i].opcode);
 		switch(proc->code->text[i].opcode) {
 		case CALC:
 			break;
@@ -99,7 +102,7 @@ struct pcb_t * load(const char * path) {
 			exit(1);
 		}
 	}
-	printf("End loading!\n");
+	//printf("End loading!\n");
 	return proc;
 }
 

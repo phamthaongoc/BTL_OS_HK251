@@ -53,7 +53,7 @@ int enlist_vm_freerg_list(struct mm_struct *mm, struct vm_rg_struct *rg_elmt)
  */
 struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
 {
-  if (rgid < 0 || rgid > PAGING_MAX_SYMTBL_SZ)
+  if (rgid < 0 || rgid > PAGING_MAX_SYMTBL_SZ || mm == NULL)
     return NULL;
 
   return &mm->symrgtbl[rgid];
@@ -70,11 +70,18 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
 int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr)
 {
   /*Allocate at the toproof */
+  printf("libmem/alloc...\n");
   struct vm_rg_struct rgnode;
-
+  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
+  if (cur_vma == NULL){
+    cur_vma = malloc(sizeof(struct vm_area_struct));
+    cur_vma->vm_id = vmaid;
+  }
+  printf("ca\n");
   /* TODO: commit the vmaid */
-  //rgnode.vmaid = vmaid;
-  pthread_mutex_lock(&mmvm_lock);
+  
+  //pthread_mutex_lock(&mmvm_lock);
+  printf("hi!\n");
   if (get_free_vmrg_area(caller, vmaid, size, &rgnode) == 0)
   {
     caller->mm->symrgtbl[rgid].rg_start = rgnode.rg_start;
@@ -85,27 +92,24 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     pthread_mutex_unlock(&mmvm_lock); //lock where??
     return 0;
   }
+  printf("no free...\n");
 
   /* TODO get_free_vmrg_area FAILED handle the region management (Fig.6)*/
   /* TODO retrive current vma if needed, current comment out due to compiler redundant warning*/
   /*Attempt to increate limit to get space */
-  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  if (cur_vma == NULL){
-    return -1;
-  }
   
- // int inc_limit_ret;
+  int inc_limit_ret;
   int inc_sz = PAGING_PAGE_ALIGNSZ(size);
   /* TODO retrive old_sbrk if needed, current comment out due to compiler redundant warning*/
-  int old_sbrk = cur_vma->sbrk;
-  cur_vma->sbrk += inc_sz;
+  // int old_sbrk = cur_vma->sbrk;
+  // cur_vma->sbrk += inc_sz;
   /* TODO INCREASE THE LIMIT as invoking systemcall 
    * sys_memap with SYSMEM_INC_OP 
    */
 
   struct sc_regs regs;
   regs.a1 = SYSMEM_INC_OP;
-  regs.a2 = cur_vma->vm_id;
+  regs.a2 = vmaid;
   regs.a3 = inc_sz;
   /* SYSCALL 17 sys_memmap */
   if (syscall(caller, 17, &regs) < 0){
@@ -113,7 +117,6 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     return -1;
   }
   /* TODO: commit the limit increment */
-  cur_vma->vm_end += inc_sz;
   /* TODO: commit the allocation address 
   // *alloc_addr = ...
   */
@@ -142,7 +145,7 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
 int __free(struct pcb_t *caller, int vmaid, int rgid)
 {
   struct vm_rg_struct* rgnode;
-
+  printf("libmem/ free..\n");
   // Dummy initialization for avoding compiler dummay warning
   // in incompleted TODO code rgnode will overwrite through implementing
   // the manipulation of rgid later
@@ -152,8 +155,12 @@ int __free(struct pcb_t *caller, int vmaid, int rgid)
 
   /* TODO: Manage the collect freed region to freerg_list */
   rgnode = get_symrg_byid(caller->mm, rgid);
-  if (rgnode == NULL)
-    return -1;
+  printf("rgnode\n");
+  if (rgnode == NULL){
+    printf("end!\n");
+    return -1; 
+  }
+    
   if (enlist_vm_freerg_list(caller->mm, rgnode) < 0)
     return -1;
   /*enlist the obsoleted memory region */
@@ -172,7 +179,7 @@ int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
 {
   /* TODO Implement allocation on vm area 0 */
   int addr;
-
+  //printf("libmem liballoc...\n");
   /* By default using vmaid = 0 */
   return __alloc(proc, 0, reg_index, size, &addr);
 }
@@ -503,10 +510,12 @@ int find_victim_page(struct mm_struct *mm, int *retpgn)
  */
 int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_struct *newrg)
 {
+  printf("libmem\n");
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-
+  printf("next\n");
+  if (cur_vma == NULL)
+    return -1;
   struct vm_rg_struct *rgit = cur_vma->vm_freerg_list;
-
   if (rgit == NULL)
     return -1;
 
