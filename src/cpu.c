@@ -109,6 +109,6 @@ switch (ins.opcode)
 		break;
 	default:
 		stat = 1;
-	}
+	} 
 	return stat;
 }

@@ -17,9 +17,9 @@
  */
 struct vm_area_struct *get_vma_by_num(struct mm_struct *mm, int vmaid)
 {
-  printf("mm-vm/getvma\n");
+  //printf("mm-vm/getvma\n");
   if (mm == NULL || mm->mmap == NULL) {
-    printf("Error: mm or mm->mmap is NULL\n");
+    //printf("Error: mm or mm->mmap is NULL\n");
     return NULL;
   }
   struct vm_area_struct *pvma = mm->mmap;

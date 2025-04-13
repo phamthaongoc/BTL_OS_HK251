@@ -278,7 +278,11 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
   vma0->vm_mm = mm; 
 
   /* TODO: update mmap */
-  //mm->mmap = ...
+  if(mm->mmap == NULL) mm->mmap = vma0;
+  else {
+    vma0->vm_next = mm->mmap;
+    mm->mmap = vma0->vm_next;
+  }
   
   return 0;
 }
@@ -379,7 +383,6 @@ int print_pgtbl(struct pcb_t *caller, uint32_t start, uint32_t end)
 {
   int pgn_start, pgn_end;
   int pgit;
-
   if (end == -1)
   {
     pgn_start = 0;
@@ -387,12 +390,12 @@ int print_pgtbl(struct pcb_t *caller, uint32_t start, uint32_t end)
     end = cur_vma->vm_end;
   }
   pgn_start = PAGING_PGN(start);
+  //printf("start: %d\n",pgn_start);
   pgn_end = PAGING_PGN(end);
-
-  printf("print_pgtbl: %d - %d", start, end);
+  //printf("end: %d\n",pgn_end);
+  printf("print_pgtbl: %d - %d\n", start, end);
   if (caller == NULL) { printf("NULL caller\n"); return -1;}
   printf("\n");
-
   for (pgit = pgn_start; pgit < pgn_end; pgit++)
   {
     printf("%08ld: %08x\n", pgit * sizeof(uint32_t), caller->mm->pgd[pgit]);
