@@ -1,9 +1,9 @@
 
-#include "cpu.h"
-#include "timer.h"
-#include "sched.h"
-#include "loader.h"
-#include "mm.h"
+#include "../include/cpu.h"
+#include "../include/timer.h"
+#include "../include/sched.h"
+#include "../include/loader.h"
+#include "../include/mm.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -45,6 +45,7 @@ struct cpu_args {
 
 
 static void * cpu_routine(void * args) {
+	//printf("OS cpuroutine\n");
 	struct timer_id_t * timer_id = ((struct cpu_args*)args)->timer_id;
 	int id = ((struct cpu_args*)args)->id;
 	/* Check for new process in ready queue */
@@ -101,6 +102,7 @@ static void * cpu_routine(void * args) {
 }
 
 static void * ld_routine(void * args) {
+	//printf("OS ldroutine\n");
 #ifdef MM_PAGING
 	struct memphy_struct* mram = ((struct mmpaging_ld_args *)args)->mram;
 	struct memphy_struct** mswp = ((struct mmpaging_ld_args *)args)->mswp;
@@ -111,7 +113,8 @@ static void * ld_routine(void * args) {
 #endif
 	int i = 0;
 	printf("ld_routine\n");
-	while (i < num_processes) {
+	printf("num_processes: %d\n", num_processes);
+	while (i < 5 /*num_processes*/) {
 		struct pcb_t * proc = load(ld_processes.path[i]);
 #ifdef MLQ_SCHED
 		proc->prio = ld_processes.prio[i];
@@ -120,6 +123,7 @@ static void * ld_routine(void * args) {
 			next_slot(timer_id);
 		}
 #ifdef MM_PAGING
+		printf("paging!\n");
 		proc->mm = malloc(sizeof(struct mm_struct));
 		init_mm(proc->mm, proc);
 		proc->mram = mram;
@@ -141,6 +145,7 @@ static void * ld_routine(void * args) {
 }
 
 static void read_config(const char * path) {
+//	printf("OS configread\n");
 	FILE * file;
 	if ((file = fopen(path, "r")) == NULL) {
 		printf("Cannot find configure file at %s\n", path);
@@ -168,6 +173,7 @@ static void read_config(const char * path) {
 	 *        MEM_RAM_SZ MEM_SWP0_SZ MEM_SWP1_SZ MEM_SWP2_SZ MEM_SWP3_SZ
 	*/
 	fscanf(file, "%d\n", &memramsz);
+	printf("memramsz: %d",memramsz);
 	for(sit = 0; sit < PAGING_MAX_MMSWP; sit++)
 		fscanf(file, "%d", &(memswpsz[sit])); 
 
@@ -254,7 +260,8 @@ int main(int argc, char * argv[]) {
 #else
 	pthread_create(&ld, NULL, ld_routine, (void*)ld_event);
 #endif
-	for (i = 0; i < num_cpus; i++) {
+	printf("num_cpus: %d\n", num_cpus);
+	for (i = 0; i < num_cpus/*num_cpus to fix*/; i++) {
 		pthread_create(&cpu[i], NULL,
 			cpu_routine, (void*)&args[i]);
 	}

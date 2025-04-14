@@ -6,8 +6,10 @@
 #include "../include/libmem.h"
 
 int calc(struct pcb_t *proc)
-{
-	return ((unsigned long)proc & 0UL);
+{	
+	int ret = ((unsigned long)proc & 0UL);
+	//printf("calc: %d\n",ret);
+	return ret;
 }
 
 int alloc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)

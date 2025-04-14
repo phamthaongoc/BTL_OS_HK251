@@ -33,12 +33,12 @@ int init_pte(uint32_t *pte,
     }
     else
     { // page swapped
-      SETBIT(*pte, PAGING_PTE_PRESENT_MASK);
-      SETBIT(*pte, PAGING_PTE_SWAPPED_MASK);
+      // SETBIT(*pte, PAGING_PTE_PRESENT_MASK);
+      // SETBIT(*pte, PAGING_PTE_SWAPPED_MASK);
       CLRBIT(*pte, PAGING_PTE_DIRTY_MASK);
-
-      SETVAL(*pte, swptyp, PAGING_PTE_SWPTYP_MASK, PAGING_PTE_SWPTYP_LOBIT);
-      SETVAL(*pte, swpoff, PAGING_PTE_SWPOFF_MASK, PAGING_PTE_SWPOFF_LOBIT);
+      pte_set_swap(pte, swptyp, swpoff);
+      // SETVAL(*pte, swptyp, PAGING_PTE_SWPTYP_MASK, PAGING_PTE_SWPTYP_LOBIT);
+      // SETVAL(*pte, swpoff, PAGING_PTE_SWPOFF_MASK, PAGING_PTE_SWPOFF_LOBIT);
     }
   }
 
@@ -184,7 +184,7 @@ int vm_map_ram(struct pcb_t *caller, int astart, int aend, int mapstart, int inc
 {
   struct framephy_struct *frm_lst = NULL;
   int ret_alloc;
-
+  printf("start: %d, end: %d, oldend: %d, incpgnum: %d\n", astart, aend,mapstart,incpgnum);
   /*@bksysnet: author provides a feasible solution of getting frames
    *FATAL logic in here, wrong behaviour if we have not enough page
    *i.e. we request 1000 frames meanwhile our RAM has size of 3 frames
@@ -249,6 +249,11 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
     // Memory allocation failed
     return -1;
   }
+  if(mm->mmap == NULL) mm->mmap = vma0;
+  else {
+    vma0->vm_next = mm->mmap;
+    mm->mmap = vma0->vm_next;
+  }
   mm->pgd = malloc(PAGING_MAX_PGN * sizeof(uint32_t));
   if (mm->pgd == NULL) {
     // Memory allocation failed
@@ -259,9 +264,9 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
   /* By default the owner comes with at least one vma */
   vma0->vm_id = 0;
   vma0->vm_start = 0;
-  vma0->vm_end = vma0->vm_start;
-  vma0->sbrk = vma0->vm_start;
-  struct vm_rg_struct *first_rg = init_vm_rg(vma0->vm_start, vma0->vm_end);
+  vma0->vm_end = caller->bp;
+  vma0->sbrk = 0;
+  struct vm_rg_struct *first_rg = init_vm_rg(vma0->vm_start, vma0->sbrk);
   if (first_rg == NULL) {
     // Memory allocation failed
     free(vma0);
@@ -278,11 +283,6 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
   vma0->vm_mm = mm; 
 
   /* TODO: update mmap */
-  if(mm->mmap == NULL) mm->mmap = vma0;
-  else {
-    vma0->vm_next = mm->mmap;
-    mm->mmap = vma0->vm_next;
-  }
   
   return 0;
 }
@@ -390,9 +390,9 @@ int print_pgtbl(struct pcb_t *caller, uint32_t start, uint32_t end)
     end = cur_vma->vm_end;
   }
   pgn_start = PAGING_PGN(start);
-  //printf("start: %d\n",pgn_start);
+  printf("start: %d\n",pgn_start);
   pgn_end = PAGING_PGN(end);
-  //printf("end: %d\n",pgn_end);
+  printf("end: %d\n",pgn_end);
   printf("print_pgtbl: %d - %d\n", start, end);
   if (caller == NULL) { printf("NULL caller\n"); return -1;}
   printf("\n");

@@ -25,7 +25,6 @@ struct vm_area_struct *get_vma_by_num(struct mm_struct *mm, int vmaid)
   struct vm_area_struct *pvma = mm->mmap;
 
   int vmait = pvma->vm_id;
-
   while (vmait < vmaid)
   {
     if (pvma == NULL)
@@ -71,8 +70,8 @@ struct vm_rg_struct *get_vm_area_node_at_brk(struct pcb_t *caller, int vmaid, in
   }
   
   newrg->rg_start = cur_vma->sbrk;
-  newrg->rg_end = temp;
-  cur_vma->sbrk += alignedsz;
+  newrg->rg_end = newrg->rg_start + size;
+  cur_vma->sbrk += size;
   
   if (newrg->rg_end > cur_vma->sbrk){
     return NULL;
@@ -91,14 +90,10 @@ struct vm_rg_struct *get_vm_area_node_at_brk(struct pcb_t *caller, int vmaid, in
 int validate_overlap_vm_area(struct pcb_t *caller, int vmaid, int vmastart, int vmaend)
 {
   struct vm_area_struct *vma = get_vma_by_num(caller->mm, vmaid);
-
   /* TODO validate the planned memory area is not overlapped */
-  if (vma != NULL){
+  if (vma == NULL){
       return 1;
   }
-
-
-
   return 0;
  
 }
@@ -114,11 +109,11 @@ int inc_vma_limit(struct pcb_t *caller, int vmaid, int inc_sz)
   struct vm_rg_struct * newrg = malloc(sizeof(struct vm_rg_struct));
   int inc_amt = PAGING_PAGE_ALIGNSZ(inc_sz);
   int incnumpage =  inc_amt / PAGING_PAGESZ;
-  struct vm_rg_struct *area = get_vm_area_node_at_brk(caller, vmaid, inc_sz, inc_amt);
+  
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-
   int old_end = cur_vma->vm_end;
-
+  struct vm_rg_struct *area = get_vm_area_node_at_brk(caller, vmaid, inc_sz, inc_amt);
+  printf("region->start: %d, region->end: %d\n", area->rg_start, area->rg_end);
   /*Validate overlap of obtained region */
   if (validate_overlap_vm_area(caller, vmaid, area->rg_start, area->rg_end) != 0)
     return -1; /*Overlap and failed allocation */
@@ -126,11 +121,11 @@ int inc_vma_limit(struct pcb_t *caller, int vmaid, int inc_sz)
   /* TODO: Obtain the new vm area based on vmaid */
   //cur_vma->vm_end... 
   // inc_limit_ret...
+  printf("now\n");
 
   if (vm_map_ram(caller, area->rg_start, area->rg_end, 
                     old_end, incnumpage , newrg) < 0)
     return -1; /* Map the memory to MEMRAM */
-
   return 0;
 }
 

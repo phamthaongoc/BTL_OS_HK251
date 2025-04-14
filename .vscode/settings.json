@@ -66,6 +66,7 @@
     "common.h": "c",
     "stdio.h": "c",
     "stdlib.h": "c",
-    "*.lst": "c"
+    "*.lst": "c",
+    "libmem.h": "c"
   }
 }

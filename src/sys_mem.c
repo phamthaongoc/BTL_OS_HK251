@@ -8,9 +8,9 @@
  * for the sole purpose of studying while attending the course CO2018.
  */
 
-#include "syscall.h"
+#include "../include/syscall.h"
 #include "libmem.h"
-#include "mm.h"
+#include "../include/mm.h"
 
 //typedef char BYTE;
 

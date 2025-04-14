@@ -18,6 +18,7 @@ static struct {
 static pthread_mutex_t mem_lock;
 
 void init_mem(void) {
+	printf("init mem\n");
 	memset(_mem_stat, 0, sizeof(*_mem_stat) * NUM_PAGES);
 	memset(_ram, 0, sizeof(BYTE) * RAM_SIZE);
 	pthread_mutex_init(&mem_lock, NULL);
@@ -48,9 +49,6 @@ static struct trans_table_t * get_trans_table(
 	int i;
 	for (i = 0; i < page_table->size; i++) {
 		// Enter your code here
-		if (page_table -> table[i].v_index == index ){
-			return page_table->table[i].next_lv;
-		}
 	}
 	return NULL;
 

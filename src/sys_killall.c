@@ -11,7 +11,7 @@
 #include "common.h"
 #include "../include/syscall.h"
 #include "stdio.h"
-#include "libmem.h"
+#include "../include/libmem.h"
 
 int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
 {

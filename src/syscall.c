@@ -34,7 +34,7 @@ int __sys_ni_syscall(struct pcb_t *caller, struct sc_regs *regs)
     */
   // printf("Error: Undefined system call invoked by process %d with syscall number %u\n", 
   //    caller->pid, regs->a1); 
-
+   //__sys_mem_map(caller,regs);
    return 0;
 }
 
