@@ -8,8 +8,8 @@
  * for the sole purpose of studying while attending the course CO2018.
  */
 
-#include "../include/syscall.h"
 
+#include "../include/syscall.h"
 int __sys_listsyscall(struct pcb_t *caller, struct sc_regs* reg)
 {
    for (int i = 0; i < syscall_table_size; i++)

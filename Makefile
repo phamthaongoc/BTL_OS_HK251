@@ -17,19 +17,21 @@ vpath %.h $(INCLUDE)
 MAKE = $(CC) $(INC) 
 
 # Object files needed by modules
-MEM_OBJ = $(addprefix $(OBJ)/, paging.o mem.o cpu.o loader.o libmem.o mm.o mm-memphy.o sys_mem.o syscall.o libstd.o mm-vm.o)
-SYSCALL_OBJ = $(addprefix $(OBJ)/, syscall.o sys_killall.o sys_mem.o sys_listsyscall.o)
+MEM_OBJ = $(addprefix $(OBJ)/, paging.o mem.o cpu.o loader.o libmem.o mm.o mm-memphy.o sys_mem.o syscall.o libstd.o mm-vm.o sys_mycall.o sys_listsyscall.o sys_killall.o)
+SYSCALL_OBJ = $(addprefix $(OBJ)/, syscall.o sys_killall.o sys_mem.o sys_listsyscall.o sys_mycall.o)
 OS_OBJ = $(addprefix $(OBJ)/, cpu.o mem.o loader.o queue.o os.o sched.o timer.o mm-vm.o mm.o mm-memphy.o libstd.o libmem.o)
 OS_OBJ += $(SYSCALL_OBJ)
 SCHED_OBJ = $(addprefix $(OBJ)/, cpu.o loader.o)
+SCHED_OBJ += $(SYSCALL_OBJ)
 HEADER = $(wildcard $(INCLUDE)/*.h)
  
 all: os
 #mem sched os
 
-# Just compile memory management modules 
+# Just compile memory management modules
 mem: $(MEM_OBJ)
 	$(MAKE) $(LFLAGS) $(MEM_OBJ) -o mem $(LIB)
+
 # Just compile scheduler
 sched: $(SCHED_OBJ)
 	$(MAKE) $(LFLAGS) $(MEM_OBJ) -o sched $(LIB)
@@ -56,3 +58,5 @@ clean:
 	rm -f $(SRC)/*.lst
 	rm -f $(OBJ)/*.o os sched mem
 	rm -rf $(OBJ)
+
+

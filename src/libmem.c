@@ -69,16 +69,16 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
  */
 int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr)
 {
-  int inc_limit_ret;
+  //int inc_limit_ret;
+  
   int inc_sz = PAGING_PAGE_ALIGNSZ(size);
   int incnumpage = inc_sz / PAGING_PAGESZ;
-  // rgnode->rg_end =
   if (caller->mm == NULL)
   {
     caller->mm = malloc(sizeof(struct mm_struct));
     if (init_mm(caller->mm, caller) != 0)
     {
-      printf("CANT INIT MM!");
+      printf("CAN NOT INIT MM!\n");
       return -1;
     }
   }
@@ -87,54 +87,56 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
   {
     caller->mram = malloc(sizeof(struct memphy_struct));
     int rdmflag = 1;
-    init_memphy(caller->mram, 2048, rdmflag);
+    init_memphy(caller->mram, 1048576, rdmflag);
   }
-
-  struct vm_rg_struct *rgnode = malloc(sizeof(struct vm_rg_struct));
+  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
+  struct vm_rg_struct *rgnode = cur_vma->vm_freerg_list;
   if (get_free_vmrg_area(caller, vmaid, size, rgnode) == 0)
   {
-    if (rgnode == NULL)
-    {
-      printf("null\n");
-      return 1;
-    }
     caller->mm->symrgtbl[rgid].rg_start = rgnode->rg_start;
     caller->mm->symrgtbl[rgid].rg_end = rgnode->rg_end;
+    if(rgnode->rg_end == cur_vma->vm_freerg_list->rg_end){
+      cur_vma->vm_freerg_list = cur_vma->vm_freerg_list->rg_next;
+    }
+    else{
+      cur_vma->vm_freerg_list->rg_start += (rgnode->rg_end-rgnode->rg_start);
+    }
     *alloc_addr = rgnode->rg_start;
-
+    caller->regs[rgid] = *alloc_addr;
+    free(rgnode);
     pthread_mutex_unlock(&mmvm_lock); // lock where??
     return 0;
   }
 
-  struct sc_regs regs;
-  regs.a1 = SYSMEM_INC_OP;
-  regs.a2 = vmaid;
-  regs.a3 = inc_sz;
+  // struct sc_regs regs;
+  // regs.a1 = SYSMEM_INC_OP;
+  // regs.a2 = vmaid;
+  // regs.a3 = size;
 
-  if (syscall(caller, 17, &regs) < 0)
-  {
-    pthread_mutex_unlock(&mmvm_lock);
-    return -1;
-  }
-  printf("need inc_limit\n");
-  if(inc_vma_limit(caller,vmaid,inc_sz)!=0){
+  // if (syscall(caller, 17, &regs) < 0)
+  // {
+  //   pthread_mutex_unlock(&mmvm_lock);
+  //   return -1;
+  // }
+  // printf("n\n");
+  //finish implement syscall delete this##############################################3
+  if(inc_vma_limit(caller,vmaid,size)!=0){
     printf("No space to alloc!\n");
     return -1;
   }
-
-  if (get_free_vmrg_area(caller, vmaid, size, rgnode) == 0)
+  //end delete##################################################
+  struct vm_rg_struct *nrgnode = cur_vma->vm_freerg_list;
+  if (get_free_vmrg_area(caller, vmaid, size, nrgnode) == 0)
   {
-    caller->mm->symrgtbl[rgid].rg_start = rgnode->rg_start;
-    caller->mm->symrgtbl[rgid].rg_end = rgnode->rg_end;
-    
-    *alloc_addr = rgnode->rg_start;
-
+    //printf("area:rgnode->rg_start:%d \t rgnode->rg_end :%d  \n",rgnode->rg_start, rgnode->rg_end);
+    caller->mm->symrgtbl[rgid].rg_start = nrgnode->rg_start;
+    caller->mm->symrgtbl[rgid].rg_end = nrgnode->rg_end;
+    *alloc_addr = nrgnode->rg_start;
+    cur_vma->vm_freerg_list = cur_vma->vm_freerg_list->rg_next;
+    free(nrgnode);
     pthread_mutex_unlock(&mmvm_lock); // lock where??
-    free(rgnode);
     return 0;
   }
-  //printf("start: %d end: %d\n",caller->mm->symrgtbl[rgid].rg_start, caller->mm->symrgtbl[rgid].rg_end);
-  free(rgnode);
   return -1;
 }
 
@@ -182,7 +184,7 @@ int __free(struct pcb_t *caller, int vmaid, int rgid)
 int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
 {
   /* TODO Implement allocation on vm area 0 */
-  int addr;
+  int addr = proc->regs[reg_index];
   // printf("libmem liballoc...\n");
   /* By default using vmaid = 0 */
   return __alloc(proc, 0, reg_index, size, &addr);
@@ -215,13 +217,13 @@ int libfree(struct pcb_t *proc, uint32_t reg_index)
 int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
 {
   uint32_t pte = mm->pgd[pgn];
-
+  printf("present!\n");
   if (!PAGING_PAGE_PRESENT(pte))
   { /* Page is not online, make it actively living */
     int vicpgn, swpfpn;
     int vicfpn;
     uint32_t vicpte;
-
+    
     // int tgtfpn = PAGING_PTE_SWP(pte);//the target frame storing our variable
 
     /* TODO: Play with your paging theory here */
@@ -231,6 +233,7 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
       return -1;
     }
     vicpte = mm->pgd[vicpgn];
+    printf(vicpte);
     vicfpn = PAGING_PTE_FPN(vicpte);
     /* Get free frame in MEMSWP */
     if (MEMPHY_get_freefp(caller->active_mswp, &swpfpn))
@@ -290,7 +293,7 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
   }
 
   *fpn = PAGING_FPN(mm->pgd[pgn]);
-
+  printf("ok\n");
   return 0;
 }
 
@@ -306,21 +309,23 @@ int pg_getval(struct mm_struct *mm, int addr, BYTE *data, struct pcb_t *caller)
   int off = PAGING_OFFST(addr);
   int fpn;
 
+  printf("pgn: %d, off: %d\n",pgn, off);
+
   /* Get the page to MEMRAM, swap from MEMSWAP if needed */
   if (pg_getpage(mm, pgn, &fpn, caller) != 0)
     return -1; /* invalid page access */
-  int phyaddr = (fpn << OFFSET_LEN) | off;
+  //int phyaddr = (fpn << OFFSET_LEN) | off;
   /* TODO
    *  MEMPHY_read(caller->mram, phyaddr, data);
    *  MEMPHY READ
    *  SYSCALL 17 sys_memmap with SYSMEM_IO_READ
    */
-  // int phyaddr
+   int phyaddr;
   // struct sc_regs regs;
   // regs.a1 = ...
   // regs.a2 = ...
   // regs.a3 = ...
-
+  MEMPHY_read(caller->mram, phyaddr, data);
   /* SYSCALL 17 sys_memmap */
 
   // Update data
@@ -349,6 +354,8 @@ int pg_setval(struct mm_struct *mm, int addr, BYTE value, struct pcb_t *caller)
   int off = PAGING_OFFST(addr);
   int fpn;
 
+  printf("pgn: %i, off: %i\n");
+
   /* Get the page to MEMRAM, swap from MEMSWAP if needed */
   if (pg_getpage(mm, pgn, &fpn, caller) != 0)
     return -1; /* invalid page access */
@@ -359,7 +366,8 @@ int pg_setval(struct mm_struct *mm, int addr, BYTE value, struct pcb_t *caller)
    *  SYSCALL 17 sys_memmap with SYSMEM_IO_WRITE
    */
   // int phyaddr
-  int phyaddr = (fpn << OFFSET_LEN) | off;
+  int phyaddr;
+  MEMPHY_write(caller->mram, phyaddr, value);
   // struct sc_regs regs;
   // regs.a1 = ...
   // regs.a2 = ...
@@ -417,7 +425,7 @@ int libread(
 #endif
   MEMPHY_dump(proc->mram);
 #endif
-
+pg_getval(proc->mm, proc->regs[source] + offset, data, proc);
   return val;
 }
 
@@ -431,14 +439,11 @@ int libread(
  */
 int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
 {
-  printf("write\n");
   struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
-  printf("rgid: %d\n", rgid);
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  printf("vmaid: %d\n", vmaid);
   if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
     return -1;
-  printf("current start: %d\n", currg->rg_start + offset);
+  printf("cur start: %ld\n", currg->rg_start);
   pg_setval(caller->mm, currg->rg_start + offset, value, caller);
 
   return 0;
@@ -507,6 +512,7 @@ int find_victim_page(struct mm_struct *mm, int *retpgn)
   /* TODO: Implement the theorical mechanism to find the victim page */
 
   *retpgn = pg->pgn;
+  printf("retpgn: %i\n", retpgn);
   mm->fifo_pgn = pg->pg_next;
   free(pg);
   //------------------------------
@@ -521,15 +527,15 @@ int find_victim_page(struct mm_struct *mm, int *retpgn)
  */
 int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_struct *newrg)
 {
-  // printf("libmem\n");
-  int inc_sz = PAGING_PAGE_ALIGNSZ(size);
+  //int inc_sz = PAGING_PAGE_ALIGNSZ(size);
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
   if (cur_vma == NULL)
     return -1;
   struct vm_rg_struct *rgit = cur_vma->vm_freerg_list;
+  printf("..\n");
   if (rgit == NULL)
     return -1;
-
+  printf("#################################\n");
   /* Probe unintialized newrg */
   // newrg->rg_start = newrg->rg_end = -1;make
   /* TODO Traverse on list of free vm region to find a fit space */
@@ -538,17 +544,20 @@ int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_s
   while (rgit != NULL)
   {
     int gap = rgit->rg_end - rgit->rg_start;
-    if (inc_sz <= gap)
+    printf("sizez: %d, gap: %d\n",size, gap);
+    if (size <= gap)
     {
-      newrg->rg_start = rgit->rg_start;
-      newrg->rg_end = rgit->rg_start + inc_sz;
-      rgit->rg_start += inc_sz;
-      
+      printf("\t\trg_start: %d, rg_end: %d\n", rgit->rg_start, rgit->rg_end);
+      if(newrg == NULL) printf("â\n");
+      newrg->rg_start =rgit->rg_start;
+      newrg->rg_end =rgit->rg_start+size;
+      printf("\t\tnewrg->rg_start: %d, newrg->rg_end: %d\n", newrg->rg_start, newrg->rg_end);
       return 0;
     }
     rgit = rgit->rg_next;
-    printf("start: %d end: %d\n",newrg->rg_start, newrg->rg_end);
   }
+
+
   //--------------------------------------------------
   return -1;
 }

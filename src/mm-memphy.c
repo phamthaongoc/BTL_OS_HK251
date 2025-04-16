@@ -60,9 +60,11 @@ int MEMPHY_read(struct memphy_struct *mp, int addr, BYTE *value)
 {
    if (mp == NULL)
       return -1;
-
-   if (mp->rdmflg)
+      printf("dump!\n");
+   if (mp->rdmflg){
+      printf("dump1!\n");
       *value = mp->storage[addr];
+   }
    else /* Sequential access device */
       return MEMPHY_seq_read(mp, addr, value);
 
@@ -86,7 +88,7 @@ int MEMPHY_seq_write(struct memphy_struct *mp, int addr, BYTE value)
 
    MEMPHY_mv_csr(mp, addr);
    mp->storage[addr] = value;
-
+   printf("dump!\n");
    return 0;
 }
 
@@ -116,26 +118,24 @@ int MEMPHY_write(struct memphy_struct *mp, int addr, BYTE data)
 int MEMPHY_format(struct memphy_struct *mp, int pagesz)
 {
    /* This setting come with fixed constant PAGESZ */
+   printf("\t MEMPHY_format\n");
    int numfp = mp->maxsz / pagesz;
+   printf("\t\t numfp: %i\n", numfp);
    struct framephy_struct *newfst, *fst;
-   int iter = 0;
+   int iter = numfp;
 
    if (numfp <= 0)
       return -1;
 
    /* Init head of free framephy list */
-   fst = malloc(sizeof(struct framephy_struct));
-   fst->fpn = iter;
-   mp->free_fp_list = fst;
 
    /* We have list with first element, fill in the rest num-1 element member*/
-   for (iter = 1; iter < numfp; iter++)
+   for (iter = numfp-1; iter >= 0; iter--)
    {
       newfst = malloc(sizeof(struct framephy_struct));
       newfst->fpn = iter;
-      newfst->fp_next = NULL;
-      fst->fp_next = newfst;
-      fst = newfst;
+      newfst->fp_next = mp->free_fp_list;
+      mp->free_fp_list = newfst;
    }
 
    return 0;
@@ -143,18 +143,24 @@ int MEMPHY_format(struct memphy_struct *mp, int pagesz)
 
 int MEMPHY_get_freefp(struct memphy_struct *mp, int *retfpn)
 {
+   if(mp->free_fp_list == NULL){
+      printf("NULL\n");
+   }
    struct framephy_struct *fp = mp->free_fp_list;
-
    if (fp == NULL)
       return -1;
-
+   printf("\t\t\t\tnumpage: %d\n", fp->fpn);
    *retfpn = fp->fpn;
-   mp->free_fp_list = fp->fp_next;
 
+   mp->free_fp_list = fp->fp_next;
+   fp->fp_next = NULL;  
+   fp->fp_next = mp->used_fp_list;  
+   mp->used_fp_list = fp;
+   //printf("numpage1: %d\n", mp->free_fp_list->fpn);
    /* MEMPHY is iteratively used up until its exhausted
     * No garbage collector acting then it not been released
     */
-   free(fp);
+   //free(fp);
 
    return 0;
 }
@@ -169,10 +175,15 @@ if (mp == NULL || mp->storage == NULL) {
 }
 
 printf("MEMPHY Storage Dump:\n");
-for (int i = 0; i < mp->maxsz; i++) {
-  // printf("Address %d: %02X\n", i, mp->storage[i]);
+//for (int i = 0; i < mp->maxsz; i++) {
+// printf("Address %d: %02X\n", i, mp->storage[i]);
+//}
+struct framephy_struct* us = mp->used_fp_list;
+while(us != NULL){
+   printf("framphy: %d\n", us->fpn);
+   printf("Address %d: %02X\n", us->fpn, mp->storage[us->fpn]);
+   us = us->fp_next;
 }
-
 return 0;
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)
@@ -193,6 +204,7 @@ int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)
  */
 int init_memphy(struct memphy_struct *mp, int max_size, int randomflg)
 {
+   printf("ALLOC: init memphy\n");
    mp->storage = (BYTE *)malloc(max_size * sizeof(BYTE));
    mp->maxsz = max_size;
    memset(mp->storage, 0, max_size * sizeof(BYTE));

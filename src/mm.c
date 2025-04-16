@@ -69,6 +69,7 @@ int pte_set_swap(uint32_t *pte, int swptyp, int swpoff)
  */
 int pte_set_fpn(uint32_t *pte, int fpn)
 {
+  printf("\t\t\tpte_set_fpn\n");
   SETBIT(*pte, PAGING_PTE_PRESENT_MASK);
   CLRBIT(*pte, PAGING_PTE_SWAPPED_MASK);
 
@@ -85,8 +86,9 @@ int vmap_page_range(struct pcb_t *caller,           // process call
                     int pgnum,                      // num of mapping page
                     struct framephy_struct *frames, // list of the mapped frames
                     struct vm_rg_struct *ret_rg)    // return mapped region, the real mapped fp
-{                                                   // no guarantee all given pages are mapped
-  struct framephy_struct *fpit = frames;
+{                              
+  printf("\t \t Vmap_page_range:\t addr: %i\t pgnum: %i\n",addr, pgnum);                     // no guarantee all given pages are mapped
+  struct framephy_struct *fpit = caller->mram->used_fp_list;
   int pgit = 0;
   int pgn = PAGING_PGN(addr);
 
@@ -95,30 +97,33 @@ int vmap_page_range(struct pcb_t *caller,           // process call
   //ret_rg->rg_start = ...
   //ret_rg->vmaid = ...
   */
-  ret_rg->rg_start = addr;
-  ret_rg->rg_end = addr + pgnum * PAGING_PAGESZ;//-1?
-  //ret_rg->vmaid = caller->mm->vmaid;
+
   /* TODO map range of frame to address space
    *      [addr to addr + pgnum*PAGING_PAGESZ
    *      in page table caller->mm->pgd[]
    */
   for (pgit = 0; pgit < pgnum; pgit++) {
+    enlist_pgn_node(&caller->mm->fifo_pgn, pgit);
+    caller->regs[pgit] = addr;/* + pgit * PAGING_PAGESZ;*/
+  }
+  
+  for (pgit = 0; pgit < pgnum; pgit++) {
     if (fpit == NULL) {
       // Not enough frames provided
+      printf("Not enough frames\n");
       return -1;
     }
-
     // Map the frame to the page table
-    pte_set_fpn(&caller->mm->pgd[pgn + pgit], fpit->fpn);
-
+    
+    pte_set_fpn(&caller->mm->pgd[pgit], fpit->fpn);
     // Move to the next frame
     fpit = fpit->fp_next;
   }
+  
   /* Tracking for later page replacement activities (if needed)
    * Enqueue new usage page */
-  for (pgit = 0; pgit < pgnum; pgit++) {
-    enlist_pgn_node(&caller->mm->fifo_pgn, pgn + pgit);
-  }
+
+  
   return 0;
 }
 
@@ -131,9 +136,12 @@ int vmap_page_range(struct pcb_t *caller,           // process call
 
 int alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struct **frm_lst)
 {
-  int pgit, fpn;
-  struct framephy_struct *newfp_str = NULL;
-  struct framephy_struct *prev_fp = NULL;
+  printf("\t\t Alloc_page_range:\n");
+  int pgit,fpn;
+  
+  
+
+ // struct framephy_struct *prev_fp = NULL;
   /* TODO: allocate the page 
   //caller-> ...
   //frm_lst-> ...
@@ -143,32 +151,14 @@ int alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struc
   {
   /* TODO: allocate the page 
    */
-    if (MEMPHY_get_freefp(caller->mram, &fpn) == 0)
+    if (MEMPHY_get_freefp(caller->mram, &fpn) != 0)
     {
-      //newfp_str->fpn = fpn;
-       // Allocate a new framephy_struct for the frame
-       newfp_str = malloc(sizeof(struct framephy_struct));
-       if (newfp_str == NULL) {
-         // Memory allocation failed
-         return -1;
-       }
- 
-       // Set the frame number and link it to the list
-       newfp_str->fpn = fpn;
-       newfp_str->fp_next = NULL;
- 
-       if (*frm_lst == NULL) {
-         // First frame in the list
-        *frm_lst = newfp_str;
-      }
-    }
-    else
-    { // TODO: ERROR CODE of obtaining somes but not enough frames
+      printf("Not enough frames\n");
       return -1;
-    };
+    }
   }
-
-  return 0;
+  
+  return fpn;
 }
 
 /*
@@ -182,18 +172,18 @@ int alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struc
  */
 int vm_map_ram(struct pcb_t *caller, int astart, int aend, int mapstart, int incpgnum, struct vm_rg_struct *ret_rg)
 {
-  struct framephy_struct *frm_lst = NULL;
+  printf("\t Mapram\n");
+  struct framephy_struct *frm_lst = caller->mram;
   int ret_alloc;
-  printf("start: %d, end: %d, oldend: %d, incpgnum: %d\n", astart, aend,mapstart,incpgnum);
+ // printf("start: %d, end: %d, oldend: %d, incpgnum: %d\n", astart, aend,mapstart,incpgnum);
   /*@bksysnet: author provides a feasible solution of getting frames
    *FATAL logic in here, wrong behaviour if we have not enough page
    *i.e. we request 1000 frames meanwhile our RAM has size of 3 frames
    *Don't try to perform that case in this simple work, it will result
    *in endless procedure of swap-off to get frame and we have not provide
    *duplicate control mechanism, keep it simple
-   */
+   */ 
   ret_alloc = alloc_pages_range(caller, incpgnum, &frm_lst);
-
   if (ret_alloc < 0 && ret_alloc != -3000)
     return -1;
 
@@ -208,7 +198,10 @@ int vm_map_ram(struct pcb_t *caller, int astart, int aend, int mapstart, int inc
 
   /* it leaves the case of memory is enough but half in ram, half in swap
    * do the swaping all to swapper to get the all in ram */
-  vmap_page_range(caller, mapstart, incpgnum, frm_lst, ret_rg);
+  struct vm_rg_struct* newrg = malloc(sizeof(struct vm_rg_struct));
+  newrg->rg_start = astart;
+  newrg->rg_end = aend;
+  vmap_page_range(caller, mapstart, incpgnum, frm_lst,newrg);
 
   return 0;
 }
@@ -244,11 +237,17 @@ int __swap_cp_page(struct memphy_struct *mpsrc, int srcfpn,
  */
 int init_mm(struct mm_struct *mm, struct pcb_t *caller)
 {
+  printf("ALLOC: Init mm\n");
   struct vm_area_struct *vma0 = malloc(sizeof(struct vm_area_struct));
   if (vma0 == NULL) {
     // Memory allocation failed
     return -1;
   }
+  vma0->vm_id = 0;
+  vma0->vm_start = 0;
+  vma0->vm_end = caller->bp;
+  vma0->sbrk = 0;
+  printf ("\tvmaid: %d vm_start: %d vm_end: %d sbrk: %d\n", vma0->vm_id,vma0->vm_start,   vma0->vm_end ,vma0->sbrk);
   if(mm->mmap == NULL) mm->mmap = vma0;
   else {
     vma0->vm_next = mm->mmap;
@@ -261,19 +260,17 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
     return -1;
   }
 
+  
   /* By default the owner comes with at least one vma */
-  vma0->vm_id = 0;
-  vma0->vm_start = 0;
-  vma0->vm_end = caller->bp;
-  vma0->sbrk = 0;
-  struct vm_rg_struct *first_rg = init_vm_rg(vma0->vm_start, vma0->sbrk);
-  if (first_rg == NULL) {
-    // Memory allocation failed
-    free(vma0);
-    free(mm->pgd);
-    return -1;
-  }
-  enlist_vm_rg_node(&vma0->vm_freerg_list, first_rg);
+  // struct vm_rg_struct *first_rg = init_vm_rg(vma0->vm_start, vma0->sbrk);
+  // if (first_rg == NULL) {
+  //   // Memory allocation failed
+  //   free(vma0);
+  //   free(mm->pgd);
+  //   return -1;
+  // }
+  
+  //enlist_vm_rg_node(&vma0->vm_freerg_list, first_rg);
 
   /* TODO update VMA0 next */
   // vma0->next = ...
@@ -300,6 +297,7 @@ struct vm_rg_struct *init_vm_rg(int rg_start, int rg_end)
 
 int enlist_vm_rg_node(struct vm_rg_struct **rglist, struct vm_rg_struct *rgnode)
 {
+  //printf("enlist_vm_rg_node\n");
   rgnode->rg_next = *rglist;
   *rglist = rgnode;
 
@@ -311,9 +309,9 @@ int enlist_pgn_node(struct pgn_t **plist, int pgn)
   struct pgn_t *pnode = malloc(sizeof(struct pgn_t));
 
   pnode->pgn = pgn;
+  
   pnode->pg_next = *plist;
   *plist = pnode;
-
   return 0;
 }
 

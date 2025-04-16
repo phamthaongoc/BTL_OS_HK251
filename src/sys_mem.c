@@ -10,7 +10,7 @@
 
 #include "../include/syscall.h"
 #include "libmem.h"
-#include "../include/mm.h"
+#include "mm.h"
 
 //typedef char BYTE;
 

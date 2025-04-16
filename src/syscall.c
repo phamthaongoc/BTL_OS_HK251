@@ -8,9 +8,8 @@
  * for the sole purpose of studying while attending the course CO2018.
  */
 
-#include "../include/syscall.h"
-#include "../include/common.h"
-
+#include "syscall.h"
+#include "common.h"
 
 #define __SYSCALL(nr, sym) extern int __##sym(struct pcb_t*,struct sc_regs*);
 #include "syscalltbl.lst"
@@ -32,9 +31,7 @@ int __sys_ni_syscall(struct pcb_t *caller, struct sc_regs *regs)
    /*
     * DUMMY systemcall
     */
-  // printf("Error: Undefined system call invoked by process %d with syscall number %u\n", 
-  //    caller->pid, regs->a1); 
-   //__sys_mem_map(caller,regs);
+
    return 0;
 }
 
