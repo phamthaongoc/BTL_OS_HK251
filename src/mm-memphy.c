@@ -175,18 +175,22 @@ if (mp == NULL || mp->storage == NULL) {
    return -1;
 }
 printf("MEMPHY Storage Dump:\n");
-//for (int i = 0; i < mp->maxsz; i++) {
-// printf("Address %d: %02X\n", i, mp->storage[i]);
-//}
-struct framephy_struct* us = mp->used_fp_list;
-//struct mm_struct* owner = us->owner;
-
- while(us != NULL){
-//    struct mm_struct* owner = us->owner;
-//    printf("Page Number: %i -> Frame Number: %i\n", owner->pgd[us->fpn] ,us->fpn);
-    printf("Address %d: %02X\n", us->fpn, mp->storage[us->fpn]);
-    us = us->fp_next;
+for (int i = 0; i < mp->maxsz; i++) {
+ printf("Address %d: %02X\n", i, mp->storage[i]);
 }
+// struct framephy_struct* us = mp->used_fp_list;
+// struct mm_struct* owner = us->owner;
+// for (int i = 0; i <5 /*mp->maxsz*/; i++){
+//    printf("Page Number %i: -> Frame Number: %i\n", i,PAGING_FPN(owner->pgd[i]));
+// }
+//fpn = PAGING_FPN(owner->pgd[pgn]);
+//  while(us != NULL){
+//     struct mm_struct* owner = us->owner;
+//     printf("Page Number: %i -> Frame Number: %i\n", owner->pgd[us->fpn] ,us->fpn);
+//     printf("Address %d: %02X\n", us->fpn, mp->storage[us->fpn]);
+//     printf("Address %d: %02X\n", us->fpn, owner->pgd[us->fpn]);
+//     us = us->fp_next;
+// }
 return 0;
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)

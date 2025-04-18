@@ -211,7 +211,7 @@ int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
   #ifdef PAGETBL_DUMP
     print_pgtbl(proc, 0, -1);
   #endif
-   // MEMPHY_dump(proc->mram);
+    //MEMPHY_dump(proc->mram);
   #endif
   printf("================================================================\n");
   return ret;
@@ -454,7 +454,7 @@ int libread(
 #ifdef PAGETBL_DUMP
   print_pgtbl(proc, 0, -1); // print max TBL
 #endif
-  MEMPHY_dump(proc->mram);
+  //MEMPHY_dump(proc->mram);
 #endif
  // printf("iii: %d\n",  proc->regs[source]);
 //pg_getval(proc->mm, proc->regs[source] + offset, data, proc);
@@ -500,7 +500,7 @@ printf("===== PHYSICAL MEMORY AFTER WRITING =====\n");
   // printf("got");
   print_pgtbl(proc, 0, -1); // print max TBL
 #endif
-  MEMPHY_dump(proc->mram);
+ // MEMPHY_dump(proc->mram);
 #endif
   int ret = __write(proc, 0, destination, offset, data);
 printf("================================================================\n");

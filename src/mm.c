@@ -172,6 +172,7 @@ int vm_map_ram(struct pcb_t *caller, int astart, int aend, int mapstart, int inc
 {
   //printf("\t Mapram\n");
   struct framephy_struct *frm_lst = caller->mram;
+  frm_lst->owner = caller->mm;
   int ret_alloc;
  // printf("start: %d, end: %d, oldend: %d, incpgnum: %d\n", astart, aend,mapstart,incpgnum);
   /*@bksysnet: author provides a feasible solution of getting frames
@@ -397,6 +398,11 @@ int print_pgtbl(struct pcb_t *caller, uint32_t start, uint32_t end)
   {
     printf("%08ld: %08x\n", pgit * sizeof(uint32_t), caller->mm->pgd[pgit]);
   }
+  for (pgit = pgn_start; pgit < pgn_end; pgit++)
+  {
+    printf("Page Number: %i -> Frame Number: %i\n", pgit, PAGING_FPN(caller->mm->pgd[pgit]));
+  }
+
 
   return 0;
 }
