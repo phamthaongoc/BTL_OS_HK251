@@ -33,7 +33,7 @@ static pthread_mutex_t mmvm_lock = PTHREAD_MUTEX_INITIALIZER;
 int enlist_vm_freerg_list(struct mm_struct *mm, struct vm_rg_struct *rg_elmt)
 {
   struct vm_rg_struct *rg_node = mm->mmap->vm_freerg_list;
-
+  
   if (rg_elmt->rg_start >= rg_elmt->rg_end)
     return -1;
 
@@ -42,7 +42,7 @@ int enlist_vm_freerg_list(struct mm_struct *mm, struct vm_rg_struct *rg_elmt)
 
   /* Enlist the new region */
   mm->mmap->vm_freerg_list = rg_elmt;
-
+  
   return 0;
 }
 
@@ -70,7 +70,6 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
 int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr)
 {
   //int inc_limit_ret;
-  
   int inc_sz = PAGING_PAGE_ALIGNSZ(size);
   int incnumpage = inc_sz / PAGING_PAGESZ;
   if (caller->mm == NULL)
@@ -96,6 +95,9 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     rgnode->rg_start = cur_vma->vm_freerg_list->rg_start;
     rgnode->rg_end = cur_vma->vm_freerg_list->rg_end;
   }
+  if(caller->mm->symrgtbl[rgid].rg_start >=0 && caller->mm->symrgtbl[rgid].rg_end >=0 ){
+    __free(caller, vmaid, rgid);
+  }
   if (get_free_vmrg_area(caller, vmaid, size, rgnode) == 0)
   {
     
@@ -112,7 +114,7 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     *alloc_addr = rgnode->rg_start;
     //printf("alloc_addr: %d\n",alloc_addr);
    // caller->regs[rgid] = *alloc_addr;
-    printf("\talloc addr: %d\n",*alloc_addr);
+    //printf("\talloc addr: %d\n",*alloc_addr);
     free(rgnode);
     pthread_mutex_unlock(&mmvm_lock); // lock where??
     return 0;
@@ -143,7 +145,7 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     caller->mm->symrgtbl[rgid].rg_end = nrgnode->rg_end;
     *alloc_addr = nrgnode->rg_start;
     //caller->regs[rgid] = *alloc_addr;
-    printf("\talloc addr: %d\n",*alloc_addr);
+    //printf("\talloc addr: %d\n",*alloc_addr);
     cur_vma->vm_freerg_list = cur_vma->vm_freerg_list->rg_next;
     free(nrgnode);
     pthread_mutex_unlock(&mmvm_lock); // lock where??
@@ -178,7 +180,27 @@ int __free(struct pcb_t *caller, int vmaid, int rgid)
     // printf("end!\n");
     return -1;
   }
-
+  //printf("\t free rg start: %ld \t end: %ld\n",rgnode->rg_start, rgnode->rg_end);
+  struct vm_area_struct* cur_vma = get_vma_by_num(caller->mm, vmaid);
+  struct vm_rg_struct* rgit = cur_vma->vm_freerg_list;
+  struct vm_rg_struct* prev_rgit = NULL; 
+  while(rgit!=NULL){
+    //printf("\t free rgit start: %ld \t end: %ld\n",rgit->rg_start, rgit->rg_end);
+    if (rgnode->rg_start == rgit->rg_end){
+      //printf("-------\n");
+      rgnode->rg_start = rgit->rg_start;
+      prev_rgit->rg_next = rgit->rg_next;
+    }
+    else if(rgnode->rg_end == rgit->rg_start){
+      //printf("######\n");
+      rgnode->rg_end = rgit->rg_end;
+      prev_rgit->rg_next = rgit->rg_next;
+    }
+    else{
+      prev_rgit = rgit;
+    }
+    rgit = rgit->rg_next;
+  }
   if (enlist_vm_freerg_list(caller->mm, rgnode) < 0)
     return -1;
   /*enlist the obsoleted memory region */
@@ -196,11 +218,14 @@ int __free(struct pcb_t *caller, int vmaid, int rgid)
 int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
 {
   /* TODO Implement allocation on vm area 0 */
-  printf("LIBALLOC: PROC size: %d, reg: %d\n",size, reg_index);
+  printf("===== PHYSICAL MEMORY AFTER ALLOCATION =====\n");
+  //printf("LIBALLOC: PROC size: %d, reg: %d\n",size, reg_index);
   int addr = proc->regs[reg_index];
   // printf("libmem liballoc...\n");
   /* By default using vmaid = 0 */
-  return __alloc(proc, 0, reg_index, size, &addr);
+  int ret = __alloc(proc, 0, reg_index, size, &addr);
+  printf("================================================================\n");
+   return ret;
 }
 
 /*libfree - PAGING-based free a region memory
@@ -212,6 +237,7 @@ int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
 int libfree(struct pcb_t *proc, uint32_t reg_index)
 {
   /* TODO Implement free region */
+  printf("LIBFREE:\n");
   if (proc == NULL || reg_index >= PAGING_MAX_SYMTBL_SZ)
   {
     return -1;
@@ -369,7 +395,7 @@ int pg_setval(struct mm_struct *mm, int addr, BYTE value, struct pcb_t *caller)
   int off = PAGING_OFFST(addr);
   int fpn;
 
-  printf("\t write in pgn: %d, off: %d\n",pgn,off);
+  //printf("\t write in pgn: %d, off: %d\n",pgn,off);
 
   //printf("pgn: %i, off: %i\n");
 
@@ -430,7 +456,7 @@ int libread(
     uint32_t offset,    // Source address = [source] + [offset]
     uint32_t *destination)
 {
-  
+  printf("===== PHYSICAL MEMORY AFTER READING =====\n");
   BYTE data;
   int val = __read(proc, 0, source, offset, &data);
   /* TODO update result of reading action*/
@@ -442,8 +468,9 @@ int libread(
 #endif
   MEMPHY_dump(proc->mram);
 #endif
-  printf("iii: %d\n",  proc->regs[source]);
+ // printf("iii: %d\n",  proc->regs[source]);
 //pg_getval(proc->mm, proc->regs[source] + offset, data, proc);
+  printf("================================================================\n");
   return val;
 }
 
@@ -459,7 +486,7 @@ int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
 {
   struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  printf("WRITE: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
+  //printf("WRITE: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
   if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
     return -1;
   //printf("cur start: %ld\n", currg->rg_start);
@@ -475,6 +502,7 @@ int libwrite(
     uint32_t destination, // Index of destination register
     uint32_t offset)
 {
+printf("===== PHYSICAL MEMORY AFTER WRITING =====\n");
 #ifdef IODUMP
   printf("write region=%d offset=%d value=%d\n", destination, offset, data);
 #ifdef PAGETBL_DUMP
@@ -483,8 +511,9 @@ int libwrite(
 #endif
   MEMPHY_dump(proc->mram);
 #endif
-
-  return __write(proc, 0, destination, offset, data);
+  int ret = __write(proc, 0, destination, offset, data);
+printf("================================================================\n");
+  return ret;
 }
 
 /*free_pcb_memphy - collect all memphy of pcb
@@ -555,7 +584,7 @@ int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_s
   //printf("..\n");
   if (rgit == NULL)
     return -1;
-  printf("#################################\n");
+  //printf("#################################\n");
   /* Probe unintialized newrg */
   // newrg->rg_start = newrg->rg_end = -1;make
   /* TODO Traverse on list of free vm region to find a fit space */
@@ -564,7 +593,7 @@ int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_s
   while (rgit != NULL)
   {
     int gap = rgit->rg_end - rgit->rg_start;
-    printf("sizez: %d, gap: %d\n",size, gap);
+    //printf("sizez: %d, gap: %d\n",size, gap);
     if (size <= gap)
     {
       //printf("\t\trg_start: %d, rg_end: %d\n", rgit->rg_start, rgit->rg_end);

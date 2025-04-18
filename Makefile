@@ -21,7 +21,7 @@ MEM_OBJ = $(addprefix $(OBJ)/, paging.o mem.o cpu.o loader.o libmem.o mm.o mm-me
 SYSCALL_OBJ = $(addprefix $(OBJ)/, syscall.o sys_killall.o sys_mem.o sys_listsyscall.o sys_mycall.o)
 OS_OBJ = $(addprefix $(OBJ)/, cpu.o mem.o loader.o queue.o os.o sched.o timer.o mm-vm.o mm.o mm-memphy.o libstd.o libmem.o)
 OS_OBJ += $(SYSCALL_OBJ)
-SCHED_OBJ = $(addprefix $(OBJ)/, cpu.o loader.o)
+SCHED_OBJ = $(addprefix $(OBJ)/, cpu.o loader.o paging.o)
 SCHED_OBJ += $(SYSCALL_OBJ)
 HEADER = $(wildcard $(INCLUDE)/*.h)
  

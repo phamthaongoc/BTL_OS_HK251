@@ -112,30 +112,38 @@ static void * ld_routine(void * args) {
 	struct timer_id_t * timer_id = (struct timer_id_t*)args;
 #endif
 	int i = 0;
-	printf("ld_routine\n");
+	//printf("ld_routine\n");
 	printf("num_processes: %d\n", num_processes);
-	while (i < 5 /*num_processes*/) {
+	while (i < num_processes) {
+		printf("i: %i\n", i);
 		struct pcb_t * proc = load(ld_processes.path[i]);
 #ifdef MLQ_SCHED
 		proc->prio = ld_processes.prio[i];
+		printf("pro: %i\n", proc->pid);
 #endif
+		printf("ld_processes.start_time[i]:%d\n", ld_processes.start_time[i]);
 		while (current_time() < ld_processes.start_time[i]) {
-			next_slot(timer_id);
+			next_slot(timer_id); 
 		}
 #ifdef MM_PAGING
-		printf("paging!\n");
+		//printf("paging!\n");
 		proc->mm = malloc(sizeof(struct mm_struct));
 		init_mm(proc->mm, proc);
 		proc->mram = mram;
 		proc->mswp = mswp;
 		proc->active_mswp = active_mswp;
+	
 #endif
 		printf("\tLoaded a process at %s, PID: %d PRIO: %ld\n",
 			ld_processes.path[i], proc->pid, ld_processes.prio[i]);
 		add_proc(proc);
+
 		free(ld_processes.path[i]);
+
 		i++;
 		next_slot(timer_id);
+		//printf("?//?\n");
+		
 	}
 	free(ld_processes.path);
 	free(ld_processes.start_time);
@@ -152,6 +160,7 @@ static void read_config(const char * path) {
 		exit(1);
 	}
 	fscanf(file, "%d %d %d\n", &time_slot, &num_cpus, &num_processes);
+	printf("Timeslot : %d, Num_cpus: %d, Num_processes: %d\n", time_slot, num_cpus, num_processes);
 	ld_processes.path = (char**)malloc(sizeof(char*) * num_processes);
 	ld_processes.start_time = (unsigned long*)
 		malloc(sizeof(unsigned long) * num_processes);
@@ -173,7 +182,7 @@ static void read_config(const char * path) {
 	 *        MEM_RAM_SZ MEM_SWP0_SZ MEM_SWP1_SZ MEM_SWP2_SZ MEM_SWP3_SZ
 	*/
 	fscanf(file, "%d\n", &memramsz);
-	printf("memramsz: %d",memramsz);
+	//printf("memramsz: %d",memramsz);
 	for(sit = 0; sit < PAGING_MAX_MMSWP; sit++)
 		fscanf(file, "%d", &(memswpsz[sit])); 
 
@@ -190,6 +199,7 @@ static void read_config(const char * path) {
 		ld_processes.path[i] = (char*)malloc(sizeof(char) * 100);
 		ld_processes.path[i][0] = '\0';
 		strcat(ld_processes.path[i], "input/proc/");
+		
 		char proc[100];
 #ifdef MLQ_SCHED
 		fscanf(file, "%lu %s %lu\n", &ld_processes.start_time[i], proc, &ld_processes.prio[i]);
@@ -222,6 +232,7 @@ int main(int argc, char * argv[]) {
 	for (i = 0; i < num_cpus; i++) {
 		args[i].timer_id = attach_event();
 		args[i].id = i;
+		//printf("args[i].id: %d,args[i].timer_id: %d\n",args[i].id,args[i].timer_id);
 	}
 	struct timer_id_t * ld_event = attach_event();
 	start_timer();
@@ -260,7 +271,7 @@ int main(int argc, char * argv[]) {
 #else
 	pthread_create(&ld, NULL, ld_routine, (void*)ld_event);
 #endif
-	printf("num_cpus: %d\n", num_cpus);
+	//printf("num_cpus: %d\n", num_cpus);
 	for (i = 0; i < num_cpus/*num_cpus to fix*/; i++) {
 		pthread_create(&cpu[i], NULL,
 			cpu_routine, (void*)&args[i]);

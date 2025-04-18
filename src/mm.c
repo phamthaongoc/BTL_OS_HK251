@@ -69,7 +69,7 @@ int pte_set_swap(uint32_t *pte, int swptyp, int swpoff)
  */
 int pte_set_fpn(uint32_t *pte, int fpn)
 {
-  printf("\t\t\tpte_set_fpn\n");
+  //printf("\t\t\tpte_set_fpn\n");
   SETBIT(*pte, PAGING_PTE_PRESENT_MASK);
   CLRBIT(*pte, PAGING_PTE_SWAPPED_MASK);
 
@@ -87,7 +87,7 @@ int vmap_page_range(struct pcb_t *caller,           // process call
                     struct framephy_struct *frames, // list of the mapped frames
                     struct vm_rg_struct *ret_rg)    // return mapped region, the real mapped fp
 {                              
-  printf("\t \t Vmap_page_range:\t addr: %i\t pgnum: %i\n",addr, pgnum);                     // no guarantee all given pages are mapped
+  //printf("\t \t Vmap_page_range:\t addr: %i\t pgnum: %i\n",addr, pgnum);                     // no guarantee all given pages are mapped
   struct framephy_struct *fpit = caller->mram->used_fp_list;
   int pgit = 0;
   int pgn = PAGING_PGN(addr);
@@ -104,7 +104,7 @@ int vmap_page_range(struct pcb_t *caller,           // process call
    */
   for (pgit = 0; pgit < pgnum; pgit++) {
     enlist_pgn_node(&caller->mm->fifo_pgn, pgit);
-    caller->regs[pgit] = addr;/* + pgit * PAGING_PAGESZ;*/
+   // caller->regs[pgit] = addr;/* + pgit * PAGING_PAGESZ;*/
   }
   
   for (pgit = 0; pgit < pgnum; pgit++) {
@@ -114,7 +114,6 @@ int vmap_page_range(struct pcb_t *caller,           // process call
       return -1;
     }
     // Map the frame to the page table
-    
     pte_set_fpn(&caller->mm->pgd[pgit], fpit->fpn);
     // Move to the next frame
     fpit = fpit->fp_next;
@@ -136,11 +135,9 @@ int vmap_page_range(struct pcb_t *caller,           // process call
 
 int alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struct **frm_lst)
 {
-  printf("\t\t Alloc_page_range:\n");
+  //printf("\t\t Alloc_page_range:\n");
   int pgit,fpn;
   
-  
-
  // struct framephy_struct *prev_fp = NULL;
   /* TODO: allocate the page 
   //caller-> ...
@@ -172,7 +169,7 @@ int alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struc
  */
 int vm_map_ram(struct pcb_t *caller, int astart, int aend, int mapstart, int incpgnum, struct vm_rg_struct *ret_rg)
 {
-  printf("\t Mapram\n");
+  //printf("\t Mapram\n");
   struct framephy_struct *frm_lst = caller->mram;
   int ret_alloc;
  // printf("start: %d, end: %d, oldend: %d, incpgnum: %d\n", astart, aend,mapstart,incpgnum);
@@ -237,7 +234,7 @@ int __swap_cp_page(struct memphy_struct *mpsrc, int srcfpn,
  */
 int init_mm(struct mm_struct *mm, struct pcb_t *caller)
 {
-  printf("ALLOC: Init mm\n");
+  //printf("ALLOC: Init mm\n");
   struct vm_area_struct *vma0 = malloc(sizeof(struct vm_area_struct));
   if (vma0 == NULL) {
     // Memory allocation failed
@@ -247,7 +244,7 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
   vma0->vm_start = 0;
   vma0->vm_end = caller->bp;
   vma0->sbrk = 0;
-  printf ("\tvmaid: %d vm_start: %d vm_end: %d sbrk: %d\n", vma0->vm_id,vma0->vm_start,   vma0->vm_end ,vma0->sbrk);
+  //printf ("\tvmaid: %d vm_start: %d vm_end: %d sbrk: %d\n", vma0->vm_id,vma0->vm_start,   vma0->vm_end ,vma0->sbrk);
   if(mm->mmap == NULL) mm->mmap = vma0;
   else {
     vma0->vm_next = mm->mmap;
@@ -388,9 +385,9 @@ int print_pgtbl(struct pcb_t *caller, uint32_t start, uint32_t end)
     end = cur_vma->vm_end;
   }
   pgn_start = PAGING_PGN(start);
-  printf("start: %d\n",pgn_start);
+  //printf("start: %d\n",pgn_start);
   pgn_end = PAGING_PGN(end);
-  printf("end: %d\n",pgn_end);
+  //printf("end: %d\n",pgn_end);
   printf("print_pgtbl: %d - %d\n", start, end);
   if (caller == NULL) { printf("NULL caller\n"); return -1;}
   printf("\n");

@@ -103,21 +103,6 @@ addr_t alloc_mem(uint32_t size, struct pcb_t * proc) {
 	 * to know whether this page has been used by a process.
 	 * For virtual memory space, check bp (break pointer).
 	 * */
-
-	//TODO: check available pages.
-	int empty_pages = 0;
-	for (int i = 0; i < NUM_PAGES; i++){
-		if (_mem_stat[i].proc < 0){
-			empty_pages ++;
-		}
-	}
-	if (empty_pages <= num_pages || proc->bp + num_pages * PAGE_SIZE >= RAM_SIZE) {
-		pthread_mutex_unlock(&mem_lock);
-		return 1;
-	}
-	mem_avail = 1;
-
-	//------------------------
 	
 	if (mem_avail) {
 		/* We could allocate new memory region to the process */
@@ -129,48 +114,6 @@ addr_t alloc_mem(uint32_t size, struct pcb_t * proc) {
 		 * 	- Add entries to senumgment table page tables of [proc]
 		 * 	  to ensure accesses to allocated memory slot is
 		 * 	  valid. */
-		//TODO:
-		int allocated_pages = 0;
-		int prev_page = -1;
-		for (int i = 0; i< NUM_PAGES && allocated_pages < num_pages; i++){
-			if (_mem_stat[i].proc < 0){
-				_mem_stat[i].proc = proc->pid;
-				_mem_stat[i].index = allocated_pages;
-				_mem_stat[i].next = -1;
-			}
-
-			if (prev_page != -1){
-				_mem_stat[prev_page].next = i;
-			}
-			prev_page = i;
-			
-			addr_t virtual_addr = ret_mem /*+ allocated_pages * PAGE_SIZE*/;
-			addr_t first_lv = get_first_lv(virtual_addr);
-			addr_t second_lv = get_second_lv(virtual_addr);
-
-			struct trans_table_t *trans_table = get_trans_table(first_lv, proc->page_table);
-			if (trans_table == NULL) {
-				/* Create a new translation table if it doesn't exist */
-				struct trans_table_t *new_trans_table = (struct trans_table_t *)malloc(sizeof(struct trans_table_t));
-				new_trans_table->size = 0;
-				proc->page_table->table[proc->page_table->size].v_index = first_lv;
-				proc->page_table->table[proc->page_table->size].next_lv = new_trans_table;
-				proc->page_table->size++;
-				trans_table = new_trans_table;
-			}
-
-			/* Add the mapping to the translation table */
-			trans_table->table[trans_table->size].v_index = second_lv;
-			trans_table->table[trans_table->size].p_index = i;
-			trans_table->size++;
-
-			allocated_pages++;
-		}
-
-
-		//---------------------------
-
-
 	}
 	pthread_mutex_unlock(&mem_lock);
 	return ret_mem;
@@ -178,43 +121,6 @@ addr_t alloc_mem(uint32_t size, struct pcb_t * proc) {
 
 int free_mem(addr_t address, struct pcb_t * proc) {
 	/* DO NOTHING HERE. This mem is obsoleted */
-
-	pthread_mutex_unlock(&mem_lock);
-    addr_t first_lv = get_first_lv(address);
-    addr_t second_lv = get_second_lv(address);
-
-    struct trans_table_t *trans_table = get_trans_table(first_lv, proc->page_table);
-    if (trans_table == NULL) {
-        pthread_mutex_unlock(&mem_lock);
-        return 1; // Address not found in the page table
-    }
-
-    int page_index = -1;
-    for (int i = 0; i < trans_table->size; i++) {
-        if (trans_table->table[i].v_index == second_lv) {
-            page_index = trans_table->table[i].p_index;
-            // Remove the entry from the translation table
-            for (int j = i; j < trans_table->size - 1; j++) {
-                trans_table->table[j] = trans_table->table[j + 1];
-            }
-            trans_table->size--;
-            break;
-        }
-    }
-
-    if (page_index == -1) {
-        pthread_mutex_unlock(&mem_lock);
-        return 1; // Address not found in the page table
-    }
-
-    // Free the physical pages
-    while (page_index != -1) {
-        _mem_stat[page_index].proc = -1;
-        int next_page = _mem_stat[page_index].next;
-        _mem_stat[page_index].index = -1;
-        _mem_stat[page_index].next = -1;
-        page_index = next_page;
-    }
 
     pthread_mutex_unlock(&mem_lock);
 	return 0;
