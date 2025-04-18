@@ -368,7 +368,7 @@ int pg_getval(struct mm_struct *mm, int addr, BYTE *data, struct pcb_t *caller)
   struct sc_regs regs;
   regs.a1 = SYSMEM_IO_READ; // Operation type: Read
   regs.a2 = phyaddr;        // Physical address to read from
-  regs.a3 = (int)data;      // Pointer to store the read data
+  regs.a3 =  data;      // Pointer to store the read data
 
   /* SYSCALL 17 sys_memmap */
   if (syscall(caller, 17, &regs) < 0)
@@ -435,7 +435,7 @@ int __read(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE *data)
 {
   struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  printf("READ: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
+ // printf("READ: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
   if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
     return -1;
 
