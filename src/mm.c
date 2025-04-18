@@ -91,7 +91,7 @@ int vmap_page_range(struct pcb_t *caller,           // process call
   struct framephy_struct *fpit = caller->mram->used_fp_list;
   int pgit = 0;
   int pgn = PAGING_PGN(addr);
-
+  printf("pgn: %i\n", pgn);
   /* TODO: update the rg_end and rg_start of ret_rg 
   //ret_rg->rg_end =  ....
   //ret_rg->rg_start = ...
@@ -102,12 +102,12 @@ int vmap_page_range(struct pcb_t *caller,           // process call
    *      [addr to addr + pgnum*PAGING_PAGESZ
    *      in page table caller->mm->pgd[]
    */
-  for (pgit = 0; pgit < pgnum; pgit++) {
+  for (pgit = pgn; pgit < pgn+pgnum; pgit++) {
     enlist_pgn_node(&caller->mm->fifo_pgn, pgit);
    // caller->regs[pgit] = addr;/* + pgit * PAGING_PAGESZ;*/
   }
   
-  for (pgit = 0; pgit < pgnum; pgit++) {
+  for (pgit = pgn; pgit < pgn+pgnum; pgit++) {
     if (fpit == NULL) {
       // Not enough frames provided
       printf("Not enough frames\n");
@@ -153,6 +153,7 @@ int alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struc
       printf("Not enough frames\n");
       return -1;
     }
+
   }
   
   return fpn;
@@ -242,7 +243,7 @@ int init_mm(struct mm_struct *mm, struct pcb_t *caller)
   }
   vma0->vm_id = 0;
   vma0->vm_start = 0;
-  vma0->vm_end = caller->bp;
+  vma0->vm_end = 0;
   vma0->sbrk = 0;
   //printf ("\tvmaid: %d vm_start: %d vm_end: %d sbrk: %d\n", vma0->vm_id,vma0->vm_start,   vma0->vm_end ,vma0->sbrk);
   if(mm->mmap == NULL) mm->mmap = vma0;
@@ -382,12 +383,13 @@ int print_pgtbl(struct pcb_t *caller, uint32_t start, uint32_t end)
   {
     pgn_start = 0;
     struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, 0);
-    end = cur_vma->vm_end;
+    end = cur_vma->sbrk;
+    //printf("end: %08X\n", end);
   }
   pgn_start = PAGING_PGN(start);
   //printf("start: %d\n",pgn_start);
   pgn_end = PAGING_PGN(end);
-  //printf("end: %d\n",pgn_end);
+  //printf("end: %i\n",pgn_end);
   printf("print_pgtbl: %d - %d\n", start, end);
   if (caller == NULL) { printf("NULL caller\n"); return -1;}
   printf("\n");

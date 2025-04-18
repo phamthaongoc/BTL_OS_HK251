@@ -88,7 +88,7 @@ int MEMPHY_seq_write(struct memphy_struct *mp, int addr, BYTE value)
 
    MEMPHY_mv_csr(mp, addr);
    mp->storage[addr] = value;
-   printf("dump!\n");
+  // printf("dump!\n");
    return 0;
 }
 
@@ -187,7 +187,6 @@ struct framephy_struct* us = mp->used_fp_list;
     printf("Address %d: %02X\n", us->fpn, mp->storage[us->fpn]);
     us = us->fp_next;
 }
-
 return 0;
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)

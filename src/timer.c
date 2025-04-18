@@ -79,7 +79,7 @@ void next_slot(struct timer_id_t * timer_id) {
 }
 
 uint64_t current_time() {
-	printf("_time: %u\n", _time);
+	//printf("_time: %u\n", _time);
 	return _time;
 }
 

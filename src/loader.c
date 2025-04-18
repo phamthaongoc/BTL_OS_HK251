@@ -46,7 +46,7 @@ struct pcb_t * load(const char * path) {
 	//printf("proc->pid: %d, proc->bp: %d, proc->pc: %d \n", proc->pid, proc->bp, proc->pc);
 	/* Read process code from file */
 	FILE * file;
-	//printf("path: %s\n", path);
+	printf("path: %s\n", path);
 	if ((file = fopen(path, "r")) == NULL) {
 		printf("Cannot find process description at '%s'\n", path);
 		exit(1);		

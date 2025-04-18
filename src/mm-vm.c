@@ -114,7 +114,8 @@ int inc_vma_limit(struct pcb_t *caller, int vmaid, int inc_sz)
   int incnumpage = inc_amt / PAGING_PAGESZ;
   //printf("\t inc_amt: %d, incnumpage: %d \n", inc_amt, incnumpage);
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  int old_end = cur_vma->vm_start;
+  int old_end = cur_vma->sbrk;
+  //printf("oldend: %i\n",old_end);
   struct vm_rg_struct *area = get_vm_area_node_at_brk(caller, vmaid, inc_sz, inc_amt);
   //printf("\t\t area start: %ld \t area end: %ld \n", area->rg_start, area->rg_end);
 

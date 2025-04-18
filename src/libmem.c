@@ -69,9 +69,9 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
  */
 int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr)
 {
-  //int inc_limit_ret;
   int inc_sz = PAGING_PAGE_ALIGNSZ(size);
   int incnumpage = inc_sz / PAGING_PAGESZ;
+  //init mm if none
   if (caller->mm == NULL)
   {
     caller->mm = malloc(sizeof(struct mm_struct));
@@ -81,45 +81,37 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
       return -1;
     }
   }
-
+  //init mram if none
   if (caller->mram == NULL)
   {
     caller->mram = malloc(sizeof(struct memphy_struct));
     int rdmflag = 1;
     init_memphy(caller->mram, 1048576, rdmflag);
   }
-  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
 
-  struct vm_rg_struct *rgnode = malloc(sizeof(struct vm_rg_struct));
-  if(cur_vma->vm_freerg_list != NULL){
-    rgnode->rg_start = cur_vma->vm_freerg_list->rg_start;
-    rgnode->rg_end = cur_vma->vm_freerg_list->rg_end;
-  }
+  //free if exist alloc at reg 1
   if(caller->mm->symrgtbl[rgid].rg_start >=0 && caller->mm->symrgtbl[rgid].rg_end >=0 ){
     __free(caller, vmaid, rgid);
   }
+
+   //Check if exist space at free rgion
+  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
+  struct vm_rg_struct *rgnode = malloc(sizeof(struct vm_rg_struct));
+
   if (get_free_vmrg_area(caller, vmaid, size, rgnode) == 0)
   {
-    
     caller->mm->symrgtbl[rgid].rg_start = rgnode->rg_start;
     caller->mm->symrgtbl[rgid].rg_end = rgnode->rg_end;
-    if(rgnode->rg_end == cur_vma->vm_freerg_list->rg_end){
-      //printf("nohave\n");
-      cur_vma->vm_freerg_list = cur_vma->vm_freerg_list->rg_next;
-    }
-    else{
-      //printf("have!\n");
-      cur_vma->vm_freerg_list->rg_start += (rgnode->rg_end-rgnode->rg_start);
-    }
+
     *alloc_addr = rgnode->rg_start;
-    //printf("alloc_addr: %d\n",alloc_addr);
-   // caller->regs[rgid] = *alloc_addr;
-    //printf("\talloc addr: %d\n",*alloc_addr);
+    caller->regs[rgid] = *alloc_addr;
     free(rgnode);
-    pthread_mutex_unlock(&mmvm_lock); // lock where??
+    pthread_mutex_unlock(&mmvm_lock); 
+    //printf("Exist free area..\n");
     return 0;
   }
 
+  //If not exist free region area, call syscall 17 inc limit area
   struct sc_regs regs;
   regs.a1 = SYSMEM_INC_OP;
   regs.a2 = vmaid;
@@ -130,13 +122,8 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     pthread_mutex_unlock(&mmvm_lock);
     return -1;
   }
-  // printf("n\n");
-  //finish implement syscall delete this##############################################3
-  // if(inc_vma_limit(caller,vmaid,size)!=0){
-  //   printf("No space to alloc!\n");
-  //   return -1;
-  // }
-  //end delete##################################################
+  
+  //Get the new region
   struct vm_rg_struct *nrgnode = cur_vma->vm_freerg_list;
   if (get_free_vmrg_area(caller, vmaid, size, nrgnode) == 0)
   {
@@ -144,9 +131,6 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     caller->mm->symrgtbl[rgid].rg_start = nrgnode->rg_start;
     caller->mm->symrgtbl[rgid].rg_end = nrgnode->rg_end;
     *alloc_addr = nrgnode->rg_start;
-    //caller->regs[rgid] = *alloc_addr;
-    //printf("\talloc addr: %d\n",*alloc_addr);
-    cur_vma->vm_freerg_list = cur_vma->vm_freerg_list->rg_next;
     free(nrgnode);
     pthread_mutex_unlock(&mmvm_lock); // lock where??
     return 0;
@@ -221,11 +205,16 @@ int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
   printf("===== PHYSICAL MEMORY AFTER ALLOCATION =====\n");
   //printf("LIBALLOC: PROC size: %d, reg: %d\n",size, reg_index);
   int addr = proc->regs[reg_index];
-  // printf("libmem liballoc...\n");
-  /* By default using vmaid = 0 */
   int ret = __alloc(proc, 0, reg_index, size, &addr);
+  #ifdef IODUMP
+    printf("PID=%i - Region=%i - Address= %08X - Size= %u\n",proc->pid,reg_index,proc->regs[reg_index],size);
+  #ifdef PAGETBL_DUMP
+    print_pgtbl(proc, 0, -1);
+  #endif
+   // MEMPHY_dump(proc->mram);
+  #endif
   printf("================================================================\n");
-   return ret;
+  return ret;
 }
 
 /*libfree - PAGING-based free a region memory
@@ -237,7 +226,6 @@ int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
 int libfree(struct pcb_t *proc, uint32_t reg_index)
 {
   /* TODO Implement free region */
-  printf("LIBFREE:\n");
   if (proc == NULL || reg_index >= PAGING_MAX_SYMTBL_SZ)
   {
     return -1;
@@ -576,20 +564,14 @@ int find_victim_page(struct mm_struct *mm, int *retpgn)
 int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_struct *newrg)
 {
   //int inc_sz = PAGING_PAGE_ALIGNSZ(size);
-  //printf("getfrevmrgarea\n");
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
   if (cur_vma == NULL)
     return -1;
   struct vm_rg_struct *rgit = cur_vma->vm_freerg_list;
-  //printf("..\n");
+  struct vm_rg_struct *prev_rgit = NULL;
   if (rgit == NULL)
     return -1;
-  //printf("#################################\n");
-  /* Probe unintialized newrg */
-  // newrg->rg_start = newrg->rg_end = -1;make
-  /* TODO Traverse on list of free vm region to find a fit space */
-  // while (...)
-  //  ..
+
   while (rgit != NULL)
   {
     int gap = rgit->rg_end - rgit->rg_start;
@@ -599,14 +581,20 @@ int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_s
       //printf("\t\trg_start: %d, rg_end: %d\n", rgit->rg_start, rgit->rg_end);
       newrg->rg_start =rgit->rg_start;
       newrg->rg_end =rgit->rg_start+size;
+      if (newrg->rg_end == rgit->rg_end){
+          if (prev_rgit == NULL) cur_vma->vm_freerg_list = rgit->rg_next;
+          else prev_rgit->rg_next = rgit->rg_next;
+      }
+      else {
+          rgit->rg_start += size;
+      }
       //printf("\t\tnewrg->rg_start: %d, newrg->rg_end: %d\n", newrg->rg_start, newrg->rg_end);
       //printf("\t\tend:%d \n",cur_vma->vm_freerg_list->rg_end);
       return 0;
     }
+    prev_rgit = rgit;
     rgit = rgit->rg_next;
   }
-  
-
   //--------------------------------------------------
   return -1;
 }
