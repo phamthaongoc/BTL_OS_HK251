@@ -338,7 +338,7 @@ int pg_getval(struct mm_struct *mm, int addr, BYTE *data, struct pcb_t *caller)
   int off = PAGING_OFFST(addr);
   int fpn;
 
-  printf("pgn: %d, off: %d\n",pgn, off);
+  //printf("pgn: %d, off: %d\n",pgn, off);
 
   /* Get the page to MEMRAM, swap from MEMSWAP if needed */
   if (pg_getpage(mm, pgn, &fpn, caller) != 0)
@@ -459,6 +459,9 @@ int libread(
  // printf("iii: %d\n",  proc->regs[source]);
 //pg_getval(proc->mm, proc->regs[source] + offset, data, proc);
   printf("================================================================\n");
+  printf("===== PHYSICAL MEMORY DUMP =====\n");
+   printf("===== PHYSICAL MEMORY END-DUMP =====\n");
+   printf("================================================================\n");
   return val;
 }
 
@@ -501,6 +504,10 @@ printf("===== PHYSICAL MEMORY AFTER WRITING =====\n");
 #endif
   int ret = __write(proc, 0, destination, offset, data);
 printf("================================================================\n");
+printf("===== PHYSICAL MEMORY DUMP =====\n");
+printf("===== PHYSICAL MEMORY END-DUMP =====\n");
+printf("================================================================\n");
+
   return ret;
 }
 

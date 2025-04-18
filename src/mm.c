@@ -91,7 +91,7 @@ int vmap_page_range(struct pcb_t *caller,           // process call
   struct framephy_struct *fpit = caller->mram->used_fp_list;
   int pgit = 0;
   int pgn = PAGING_PGN(addr);
-  printf("pgn: %i\n", pgn);
+  //printf("pgn: %i\n", pgn);
   /* TODO: update the rg_end and rg_start of ret_rg 
   //ret_rg->rg_end =  ....
   //ret_rg->rg_start = ...
