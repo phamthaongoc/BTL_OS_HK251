@@ -226,12 +226,19 @@ int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
 int libfree(struct pcb_t *proc, uint32_t reg_index)
 {
   /* TODO Implement free region */
+  printf("===== PHYSICAL MEMORY AFTER DEALLOCATION =====\n");
+  printf("PID=%i - Region=%i\n",proc->pid,reg_index);
   if (proc == NULL || reg_index >= PAGING_MAX_SYMTBL_SZ)
   {
     return -1;
   }
+  #ifdef PAGETBL_DUMP
+    print_pgtbl(proc, 0, -1);
+  #endif
   /* By default using vmaid = 0 */
-  return __free(proc, 0, reg_index);
+  __free(proc, 0, reg_index);
+  printf("================================================================\n");
+  return 0;
 }
 
 /*pg_getpage - get the page in ram
@@ -460,6 +467,7 @@ int libread(
 //pg_getval(proc->mm, proc->regs[source] + offset, data, proc);
   printf("================================================================\n");
   printf("===== PHYSICAL MEMORY DUMP =====\n");
+  printf("BYTE: %i\n", data);
    printf("===== PHYSICAL MEMORY END-DUMP =====\n");
    printf("================================================================\n");
   return val;
@@ -496,15 +504,17 @@ int libwrite(
 printf("===== PHYSICAL MEMORY AFTER WRITING =====\n");
 #ifdef IODUMP
   printf("write region=%d offset=%d value=%d\n", destination, offset, data);
+#endif
+  int ret = __write(proc, 0, destination, offset, data);
 #ifdef PAGETBL_DUMP
   // printf("got");
   print_pgtbl(proc, 0, -1); // print max TBL
-#endif
  // MEMPHY_dump(proc->mram);
 #endif
-  int ret = __write(proc, 0, destination, offset, data);
+
 printf("================================================================\n");
 printf("===== PHYSICAL MEMORY DUMP =====\n");
+printf("BYTE: %i\n", data);
 printf("===== PHYSICAL MEMORY END-DUMP =====\n");
 printf("================================================================\n");
 
