@@ -63,8 +63,9 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
 {
   if (rgid < 0 || rgid > PAGING_MAX_SYMTBL_SZ || mm == NULL)
     return NULL;
-
-  return &mm->symrgtbl[rgid];
+  //printf("rgid: %i\n", rgid);
+  struct vm_rg_struct * ret = &mm->symrgtbl[rgid];
+  return ret;
 }
 
 /*__alloc - allocate a region memory
@@ -157,15 +158,16 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
  */
 int __free(struct pcb_t *caller, int vmaid, int rgid)
 {
-  //printf("free:\n");
+  printf("free:\n");
   struct vm_rg_struct *rgnode = get_symrg_byid(caller->mm, rgid);
-  //printf("call rgnode start: %d, rgnode end : %d \n", rgnode->rg_start, rgnode->rg_end);
+  printf("call rgnode start: %d, rgnode end : %d \n", rgnode->rg_start, rgnode->rg_end);
   if (rgnode == NULL)
   {
     return -1;
   }
   if (rgid < 0 || rgid > PAGING_MAX_SYMTBL_SZ)
     return -1;
+  
   struct vm_area_struct* cur_vma = get_vma_by_num(caller->mm, vmaid);
   struct vm_rg_struct* nrgnode = malloc(sizeof(struct vm_rg_struct));
   nrgnode->rg_start = rgnode->rg_start;
@@ -184,21 +186,34 @@ int __free(struct pcb_t *caller, int vmaid, int rgid)
   
   
   //printf("\t free rg start: %ld \t end: %ld\n",rgnode->rg_start, rgnode->rg_end);
-  struct vm_rg_struct* nrgit = cur_vma->vm_freerg_list;
-  while(nrgit!=NULL){
-    //printf("start: %i\t end: %i\n",nrgit->rg_start,nrgit->rg_end);
-    nrgit = nrgit->rg_next;
-  }
+  // struct vm_rg_struct* nrgit = cur_vma->vm_freerg_list;
+  // while(nrgit!=NULL){
+  //   printf("start: %i\t end: %i\n",nrgit->rg_start,nrgit->rg_end);
+  //   nrgit = nrgit->rg_next;
+  // }
 
   while(rgit!=NULL){
     //printf("\t free rgit start: %ld \t end: %ld\n",rgit->rg_start, rgit->rg_end);
+    //if (prev_rgit != NULL) {
+      //printf("\t free prevrgit start: %ld \t end: %ld\n",prev_rgit->rg_start, prev_rgit->rg_end);
+    //}
     if (rgnode->rg_start == rgit->rg_end){
       nrgnode->rg_start = rgit->rg_start;
-      prev_rgit->rg_next = rgit->rg_next;
+      if (prev_rgit != NULL) {
+        prev_rgit->rg_next = rgit->rg_next;
+      }
+      else{
+        cur_vma->vm_freerg_list = rgit->rg_next;
+      }
     }
     else if(rgnode->rg_end == rgit->rg_start){
       nrgnode->rg_end = rgit->rg_end;
-      prev_rgit->rg_next = rgit->rg_next;
+      if (prev_rgit != NULL){
+        prev_rgit->rg_next = rgit->rg_next;
+      }
+      else{
+        cur_vma->vm_freerg_list = rgit->rg_next;
+      }
     }
     else{
       prev_rgit = rgit;
@@ -212,6 +227,7 @@ int __free(struct pcb_t *caller, int vmaid, int rgid)
 
   caller->mm->symrgtbl[rgid].rg_start = 0;
   caller->mm->symrgtbl[rgid].rg_end = 0;
+  //printf("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss\n");
   return 0;
 }
 
@@ -253,11 +269,11 @@ int libfree(struct pcb_t *proc, uint32_t reg_index)
   {
     return -1;
   }
+  __free(proc, 0, reg_index);
   #ifdef PAGETBL_DUMP
     print_pgtbl(proc, 0, -1);
   #endif
   /* By default using vmaid = 0 */
-  __free(proc, 0, reg_index);
   printf("================================================================\n");
   return 0;
 }
@@ -272,7 +288,6 @@ int libfree(struct pcb_t *proc, uint32_t reg_index)
 int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
 {
   uint32_t pte = mm->pgd[pgn];
-  //printf("pte: %u\n",pte);
   if (!PAGING_PAGE_PRESENT(pte))
   { /* Page is not online, make it actively living */
     //printf("not present!\n");
@@ -347,9 +362,8 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     // pte_set_fpn();
     enlist_pgn_node(&caller->mm->fifo_pgn, pgn);
   }
-
   *fpn = PAGING_FPN(mm->pgd[pgn]);
-  
+  //printf("fpn: %i\n", *fpn);
   //printf("ok\n");
   return 0;
 }
@@ -489,12 +503,12 @@ int libread(
   printf("================================================================\n");
   printf("===== PHYSICAL MEMORY DUMP =====\n");
     int pgn = PAGING_PGN(source);
-    int fpn;
-    if (pg_getpage(proc->mm, pgn, &fpn, proc) != 0) return -1;
-    proc->regs[*destination] = (fpn << PAGING_ADDR_FPN_LOBIT) + offset;
-    printf("BYTE %08X: %i\n", proc->regs[*destination], data);
-  printf("===== PHYSICAL MEMORY END-DUMP =====\n");
-  printf("================================================================\n");
+    int fpn = PAGING_FPN(proc->mm->pgd[pgn]);
+    int adr = (fpn << PAGING_ADDR_FPN_LOBIT) + offset;
+    printf("BYTE %08X: %i\n", adr, data);
+    proc->regs[*destination] = adr;
+    printf("===== PHYSICAL MEMORY END-DUMP =====\n");
+   printf("================================================================\n");
   return val;
 }
 
@@ -507,20 +521,13 @@ int libread(
  *
  */
 int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
-{
-  struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
-  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  //printf("WRITE: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
-  if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
-    return -1;
-  //printf("cur start: %ld\n", currg->rg_start);
-  pg_setval(caller->mm, currg->rg_start + offset, value, caller);
-  int pgn = PAGING_PGN(currg->rg_start);
-  //printf("pgn: %d\n",pgn);
+{ 
+  int addr = caller->regs[rgid];
+  pg_setval(caller->mm, addr + offset, value, caller);
+  int pgn = PAGING_PGN(addr+offset);
   int fpn;
   if (pg_getpage(caller->mm, pgn, &fpn, caller) != 0) return -1;
   caller->regs[rgid] = (fpn << PAGING_ADDR_FPN_LOBIT) + offset;
-  //printf("phy: %d\n",caller->regs[rgid]);
   return 0;
 }
 

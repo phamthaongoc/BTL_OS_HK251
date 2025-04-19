@@ -10,7 +10,7 @@ int empty(struct queue_t * q) {
 void enqueue(struct queue_t * q, struct pcb_t * proc) {
         /* TODO: put a new process to queue [q] */
         if(q->size == MAX_QUEUE_SIZE){
-                printf("Queue is full\n");
+                printf("FULL QUEUE\n");
                 return;
         }
         q->proc[q->size] = proc;
@@ -23,7 +23,7 @@ struct pcb_t * dequeue(struct queue_t * q) {
          * in the queue [q] and remember to remove it from q
          * */
         if(q->size == 0){
-                printf("Queue is empty\n");
+                printf("EMPTY QUEUE\n");
                 return NULL;
         }
         int highest_prior_index = 0;
