@@ -32,6 +32,7 @@ int __sys_memmap(struct pcb_t *caller, struct sc_regs* regs)
    case SYSMEM_IO_READ:
             MEMPHY_read(caller->mram, regs->a2, &value);
             regs->a3 = value;
+            //printf("value: %d\n",value);
             break;
    case SYSMEM_IO_WRITE:
             MEMPHY_write(caller->mram, regs->a2, regs->a3);

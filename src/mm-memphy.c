@@ -63,7 +63,7 @@ int MEMPHY_read(struct memphy_struct *mp, int addr, BYTE *value)
    }
    if (mp->rdmflg){
       *value = mp->storage[addr];
-      printf("read addr: %d push value: %d\n",addr,*value);
+      //printf("read addr: %d push value: %d\n",addr,*value);
    }
    else /* Sequential access device */
       return MEMPHY_seq_read(mp, addr, value);
@@ -104,7 +104,7 @@ int MEMPHY_write(struct memphy_struct *mp, int addr, BYTE data)
       return -1;
    if (mp->rdmflg){
       mp->storage[addr] = data;
-      printf("Write %d to addr %d\n", data, addr);
+      //printf("Write %d to addr %d\n", data, addr);
    }
    else {/* Sequential access device */
       return MEMPHY_seq_write(mp, addr, data);
