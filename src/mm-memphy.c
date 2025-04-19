@@ -144,12 +144,20 @@ int MEMPHY_format(struct memphy_struct *mp, int pagesz)
 
 int MEMPHY_get_freefp(struct memphy_struct *mp, int *retfpn)
 {
+   //printf("freefp\n");
+   if (mp == NULL){
+      printf("NULL\n");
+      return -1;
+   }
    if(mp->free_fp_list == NULL){
       printf("NULL\n");
+      return -1;
    }
    struct framephy_struct *fp = mp->free_fp_list;
-   if (fp == NULL)
+   if (fp == NULL){
+      printf("Np fp\n");
       return -1;
+   }
    //printf("\t\t\t\tnumpage: %d\n", fp->fpn);
    *retfpn = fp->fpn;
 
@@ -162,7 +170,7 @@ int MEMPHY_get_freefp(struct memphy_struct *mp, int *retfpn)
     * No garbage collector acting then it not been released
     */
    //free(fp);
-
+   
    return 0;
 }
 

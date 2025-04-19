@@ -158,9 +158,9 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
  */
 int __free(struct pcb_t *caller, int vmaid, int rgid)
 {
-  printf("free:\n");
+  //printf("free:\n");
   struct vm_rg_struct *rgnode = get_symrg_byid(caller->mm, rgid);
-  printf("call rgnode start: %d, rgnode end : %d \n", rgnode->rg_start, rgnode->rg_end);
+  //printf("call rgnode start: %d, rgnode end : %d \n", rgnode->rg_start, rgnode->rg_end);
   if (rgnode == NULL)
   {
     return -1;
@@ -288,6 +288,7 @@ int libfree(struct pcb_t *proc, uint32_t reg_index)
 int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
 {
   uint32_t pte = mm->pgd[pgn];
+  //printf("pte\n");
   if (!PAGING_PAGE_PRESENT(pte))
   { /* Page is not online, make it actively living */
     //printf("not present!\n");
@@ -301,14 +302,17 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     /* Find victim page */
     if (find_victim_page(caller->mm, &vicpgn) < 0)
     { // find_victim page is to find the free page
+      printf("no victimpage");
       return -1;
     }
     vicpte = mm->pgd[vicpgn];
-    printf(vicpte);
+    //printf("vicpte: %d\n",vicpte);
     vicfpn = PAGING_PTE_FPN(vicpte);
+    printf("vicfpn: %d\n",vicfpn);
     /* Get free frame in MEMSWP */
-    if (MEMPHY_get_freefp(caller->active_mswp, &swpfpn))
+    if (MEMPHY_get_freefp(caller->active_mswp, &swpfpn)!=0)
     {
+      //printf("NO free fp\n");
       return -1;
     }
 
@@ -362,6 +366,7 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     // pte_set_fpn();
     enlist_pgn_node(&caller->mm->fifo_pgn, pgn);
   }
+  //printf("fpn: %i\n", *fpn);
   *fpn = PAGING_FPN(mm->pgd[pgn]);
   //printf("fpn: %i\n", *fpn);
   //printf("ok\n");
@@ -523,6 +528,7 @@ int libread(
 int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
 { 
   int addr = caller->regs[rgid];
+  //printf("addr: %i\n",addr);
   pg_setval(caller->mm, addr + offset, value, caller);
   int pgn = PAGING_PGN(addr+offset);
   int fpn;
@@ -596,14 +602,14 @@ int free_pcb_memph(struct pcb_t *caller)
 int find_victim_page(struct mm_struct *mm, int *retpgn)
 {
   struct pgn_t *pg = mm->fifo_pgn;
-  if (pg == NULL)
-  {
+  if(pg==NULL){
+    printf("no fifo pg\n");
     return -1;
   }
   /* TODO: Implement the theorical mechanism to find the victim page */
 
   *retpgn = pg->pgn;
-  printf("retpgn: %i\n", retpgn);
+  //printf("retpgn: %i\n", retpgn);
   mm->fifo_pgn = pg->pg_next;
   free(pg);
   //------------------------------
