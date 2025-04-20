@@ -33,7 +33,7 @@ static pthread_mutex_t mmvm_lock = PTHREAD_MUTEX_INITIALIZER;
 int enlist_vm_freerg_list(struct mm_struct *mm, struct vm_rg_struct *rg_elmt)
 {
   struct vm_rg_struct *rg_node = mm->mmap->vm_freerg_list;
-  struct vm_rg_struct* nrgit = mm->mmap->vm_freerg_list;
+  //struct vm_rg_struct* nrgit = mm->mmap->vm_freerg_list;
   // while(nrgit!=NULL){
   //   printf("start: %i\t end: %i\n",nrgit->rg_start,nrgit->rg_end);
   //   nrgit = nrgit->rg_next;
@@ -78,8 +78,8 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
  */
 int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr)
 {
-  int inc_sz = PAGING_PAGE_ALIGNSZ(size);
-  int incnumpage = inc_sz / PAGING_PAGESZ;
+  //int inc_sz = PAGING_PAGE_ALIGNSZ(size);
+  //int incnumpage = inc_sz / PAGING_PAGESZ;
   //init mm if none
   if (caller->mm == NULL)
   {
@@ -96,6 +96,25 @@ int __alloc(struct pcb_t *caller, int vmaid, int rgid, int size, int *alloc_addr
     caller->mram = malloc(sizeof(struct memphy_struct));
     int rdmflag = 1;
     init_memphy(caller->mram, 1048576, rdmflag);
+  }
+
+  //init swap
+  if (caller->mswp == NULL){
+    caller->mswp = malloc(PAGING_MAX_MMSWP * sizeof(struct memphy_struct *));
+    for (int i = 0; i < PAGING_MAX_MMSWP; i++) {
+      caller->mswp[i] = malloc(sizeof(struct memphy_struct));
+      if (caller->mswp[i] == NULL) {
+          for (int j = 0; j < i; j++) {
+              free(caller->mswp[j]);
+          }
+          free(caller->mswp);
+          caller->mswp = NULL;
+          return;
+      }
+      init_memphy(caller->mswp[i], 2048, 1);
+    }
+    caller->active_mswp = caller->mswp[0];
+    caller->active_mswp_id = 0;        
   }
 
   //free if exist alloc at reg 1
@@ -308,11 +327,10 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     vicpte = mm->pgd[vicpgn];
     //printf("vicpte: %d\n",vicpte);
     vicfpn = PAGING_PTE_FPN(vicpte);
-    printf("vicfpn: %d\n",vicfpn);
+    //printf("vicfpn: %d\n",vicfpn);
     /* Get free frame in MEMSWP */
     if (MEMPHY_get_freefp(caller->active_mswp, &swpfpn)!=0)
     {
-      //printf("NO free fp\n");
       return -1;
     }
 
@@ -328,6 +346,7 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     // regs.a2 =...
     // regs.a3 =..
     /* Swap victim frame to swap space */
+    //printf("vicfpn: %d swapfpn: %d\n", vicfpn, swpfpn);
     struct sc_regs regs;
     regs.a1 = SYSMEM_SWP_OP; // Operation type: Swap
     regs.a2 = vicfpn;        // Victim frame in MEMRAM
@@ -335,6 +354,8 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     /* SYSCALL 17 sys_memmap */
     if (syscall(caller, 17, &regs) < 0)
       return -1;
+    
+    //printf("vicfpn: %d swapfpn: %d\n", vicfpn, swpfpn);
     /* TODO copy target frame form swap to mem
      * SWP(tgtfpn <--> vicfpn)
      * SYSCALL 17 sys_memmap
@@ -343,11 +364,13 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     pte_set_swap(&mm->pgd[vicpgn], 0, swpfpn);
 
     int tgtfpn = PAGING_PTE_SWP(pte);
+    //printf("tgtfpn: %d\n", tgtfpn);
     /* TODO copy target frame form swap to mem
     //regs.a1 =...
     //regs.a2 =...
     //regs.a3 =..
     */
+    //printf("tgtfpn: %d vicfpn: %d\n", tgtfpn, vicfpn);
     regs.a1 = SYSMEM_SWP_OP; // Operation type: Swap
     regs.a2 = tgtfpn;        // Target frame in MEMSWP
     regs.a3 = vicfpn;        // Free frame in MEMRAM
@@ -355,20 +378,20 @@ int pg_getpage(struct mm_struct *mm, int pgn, int *fpn, struct pcb_t *caller)
     /* SYSCALL 17 sys_memmap */
     if (syscall(caller, 17, &regs) < 0)
       return -1;
+    //printf("tgtfpn: %d vicfpn: %d\n", tgtfpn, vicfpn);
     /* Update page table */
     // pte_set_swap()
     // mm->pgd;
     pte_set_fpn(&mm->pgd[pgn], vicfpn);
-
     /* Update its online status of the target page */
     // pte_set_fpn() &
     // mm->pgd[pgn];
     // pte_set_fpn();
-    enlist_pgn_node(&caller->mm->fifo_pgn, pgn);
+   enlist_pgn_node(&caller->mm->fifo_pgn, pgn);
   }
   //printf("fpn: %i\n", *fpn);
   *fpn = PAGING_FPN(mm->pgd[pgn]);
-  //printf("fpn: %i\n", *fpn);
+ // printf("fpn: %i\n", *fpn);
   //printf("ok\n");
   return 0;
 }
@@ -530,10 +553,12 @@ int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
   int addr = caller->regs[rgid];
   //printf("addr: %i\n",addr);
   pg_setval(caller->mm, addr + offset, value, caller);
-  int pgn = PAGING_PGN(addr+offset);
+  int pgn = PAGING_PGN(addr&offset);
   int fpn;
+  //printf("page: %d fpn: %d\n");
   if (pg_getpage(caller->mm, pgn, &fpn, caller) != 0) return -1;
   caller->regs[rgid] = (fpn << PAGING_ADDR_FPN_LOBIT) + offset;
+  //printf("caller->regs[rgid]: %i\n", caller->regs[rgid]);
   return 0;
 }
 

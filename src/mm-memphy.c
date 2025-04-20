@@ -122,7 +122,7 @@ int MEMPHY_format(struct memphy_struct *mp, int pagesz)
    //printf("\t MEMPHY_format\n");
    int numfp = mp->maxsz / pagesz;
    //printf("\t\t numfp: %i\n", numfp);
-   struct framephy_struct *newfst, *fst;
+   struct framephy_struct *newfst;
    int iter = numfp;
 
    if (numfp <= 0)
@@ -170,7 +170,7 @@ int MEMPHY_get_freefp(struct memphy_struct *mp, int *retfpn)
     * No garbage collector acting then it not been released
     */
    //free(fp);
-   
+   //printf("fp->fpn:%d\n", fp->fpn);
    return 0;
 }
 
