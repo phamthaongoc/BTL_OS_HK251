@@ -88,7 +88,8 @@ int vmap_page_range(struct pcb_t *caller,           // process call
                     struct vm_rg_struct *ret_rg)    // return mapped region, the real mapped fp
 {                              
   //printf("\t \t Vmap_page_range:\t addr: %i\t pgnum: %i\n",addr, pgnum);                     // no guarantee all given pages are mapped
-  struct framephy_struct *fpit = caller->mram->used_fp_list;
+  struct framephy_struct *fpit = caller->mram->free_fp_list;
+  printf("fpit: %d\n", fpit->fpn);
   int pgit = 0;
   int pgn = PAGING_PGN(addr);
   //printf("pgn: %i\n", pgn);
@@ -107,16 +108,9 @@ int vmap_page_range(struct pcb_t *caller,           // process call
    // caller->regs[pgit] = addr;/* + pgit * PAGING_PAGESZ;*/
   }
   
-  for (pgit = pgn; pgit < pgn+pgnum; pgit++) {
-    if (fpit == NULL) {
-      // Not enough frames provided
-      printf("Not enough frames\n");
-      return -1;
-    }
+  for (pgit = 0; pgit < pgnum; pgit++) {
     // Map the frame to the page table
-    pte_set_fpn(&caller->mm->pgd[pgit], fpit->fpn);
-    // Move to the next frame
-    fpit = fpit->fp_next;
+    pte_set_fpn(&caller->mm->pgd[pgn + pgit], fpit->fpn - pgit -1);
   }
   
   /* Tracking for later page replacement activities (if needed)

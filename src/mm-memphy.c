@@ -182,24 +182,17 @@ int MEMPHY_dump(struct memphy_struct *mp)
 if (mp == NULL || mp->storage == NULL) {
    return -1;
 }
-printf("MEMPHY Storage Dump:\n");
-for (int i = 0; i < mp->maxsz; i++) {
- printf("Address %d: %02X\n", i, mp->storage[i]);
-}
-// struct framephy_struct* us = mp->used_fp_list;
-// struct mm_struct* owner = us->owner;
-// for (int i = 0; i <5 /*mp->maxsz*/; i++){
-//    printf("Page Number %i: -> Frame Number: %i\n", i,PAGING_FPN(owner->pgd[i]));
-// }
-//fpn = PAGING_FPN(owner->pgd[pgn]);
-//  while(us != NULL){
-//     struct mm_struct* owner = us->owner;
-//     printf("Page Number: %i -> Frame Number: %i\n", owner->pgd[us->fpn] ,us->fpn);
-//     printf("Address %d: %02X\n", us->fpn, mp->storage[us->fpn]);
-//     printf("Address %d: %02X\n", us->fpn, owner->pgd[us->fpn]);
-//     us = us->fp_next;
-// }
-return 0;
+printf("================================================================\n");
+  printf("===== PHYSICAL MEMORY DUMP =====\n");
+    uint32_t* word_storage = (uint32_t*)mp->storage;
+    int i;
+    for (i = 0; i < mp->maxsz / 4; i++){
+        if (word_storage[i] != 0)
+        printf("BYTE %08x: %d\n", i * 4, word_storage[i]);
+	}
+   printf("===== PHYSICAL MEMORY END-DUMP =====\n");
+   printf("================================================================\n");
+
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)
 {
