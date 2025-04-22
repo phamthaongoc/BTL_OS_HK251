@@ -27,9 +27,9 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
     /* TODO: Get name of the target proc */
     //proc_name = libread..
     int i = 0;
-    while (data != (uint32_t)-1 && i < (int)(sizeof(proc_name) - 1)) {
+    while (data != (BYTE)-1 && i < (int)(sizeof(proc_name) - 1)) {
         libread(caller, memrg, i, &data);
-        if (data == (uint32_t)-1)
+        if (data == (uint32_t)-1 || data == (BYTE)-1)
             break;
         proc_name[i] = (char)data;
         i++;

@@ -2,7 +2,8 @@
 
 #include "bitops.h"
 #include "common.h"
-
+#include <pthread.h>
+static pthread_mutex_t mmvm_lock = PTHREAD_MUTEX_INITIALIZER;
 /* CPU Bus definition */
 #define PAGING_CPU_BUS_WIDTH 22 /* 22bit bus - MAX SPACE 4MB */
 #define PAGING_PAGESZ  256      /* 256B or 8-bits PAGE NUMBER */

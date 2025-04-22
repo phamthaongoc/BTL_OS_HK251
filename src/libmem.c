@@ -23,8 +23,10 @@
  #include <stdio.h>
  #include <pthread.h>
  
- static pthread_mutex_t mmvm_lock = PTHREAD_MUTEX_INITIALIZER;
- 
+
+ int pg_setval(struct mm_struct *mm, int addr, BYTE value, struct pcb_t *caller);
+
+
  /*enlist_vm_freerg_list - add new rg to freerg_list
   *@mm: memory region
   *@rg_elmt: new region
@@ -121,12 +123,13 @@
    if(!(caller->mm->symrgtbl[rgid].rg_start ==0 && caller->mm->symrgtbl[rgid].rg_end ==0 )){
      //printf("free\n");
      __free(caller, vmaid, rgid);
+     
    }
  
     //Check if exist space at free rgion
    struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
    struct vm_rg_struct *rgnode = malloc(sizeof(struct vm_rg_struct));
- 
+
    if (get_free_vmrg_area(caller, vmaid, size, rgnode) == 0)
    {
      //printf("area:rgnode->rg_start:%d \t rgnode->rg_end :%d  \n",rgnode->rg_start, rgnode->rg_end);
@@ -156,13 +159,12 @@
    struct vm_rg_struct *nrgnode = cur_vma->vm_freerg_list;
    if (get_free_vmrg_area(caller, vmaid, size, nrgnode) == 0)
    {
-     //printf("area:rgnode->rg_start:%d \t rgnode->rg_end :%d  \n",nrgnode->rg_start, nrgnode->rg_end);
      caller->mm->symrgtbl[rgid].rg_start = nrgnode->rg_start;
      caller->mm->symrgtbl[rgid].rg_end = nrgnode->rg_end;
      *alloc_addr = nrgnode->rg_start;
      caller->regs[rgid] = *alloc_addr;
      free(nrgnode);
-     pthread_mutex_unlock(&mmvm_lock); // lock where??
+    pthread_mutex_unlock(&mmvm_lock);
      return 0;
    }
    return -1;
@@ -182,10 +184,14 @@
    //printf("call rgnode start: %d, rgnode end : %d \n", rgnode->rg_start, rgnode->rg_end);
    if (rgnode == NULL)
    {
+    pthread_mutex_unlock(&mmvm_lock);
      return -1;
    }
-   if (rgid < 0 || rgid > PAGING_MAX_SYMTBL_SZ)
-     return -1;
+   if (rgid < 0 || rgid > PAGING_MAX_SYMTBL_SZ){
+    pthread_mutex_unlock(&mmvm_lock);
+    return -1;
+   }
+     
    
    struct vm_area_struct* cur_vma = get_vma_by_num(caller->mm, vmaid);
    struct vm_rg_struct* nrgnode = malloc(sizeof(struct vm_rg_struct));
@@ -193,12 +199,10 @@
    nrgnode->rg_end = rgnode->rg_end;
    struct vm_rg_struct* rgit = cur_vma->vm_freerg_list;
    struct vm_rg_struct* prev_rgit = NULL; 
-   // printf("libmem/ free..\n");
-   //  Dummy initialization for avoding compiler dummay warning
-   //  in incompleted TODO code rgnode will overwrite through implementing
-   //  the manipulation of rgid later
- 
-   
+
+   for(int i = rgnode->rg_start; i <= rgnode->rg_end; i++){
+      pg_setval(caller->mm, i, 0, caller);
+   }
  
    /* TODO: Manage the collect freed region to freerg_list */
    // printf("rgnode\n");
@@ -240,13 +244,13 @@
      rgit = rgit->rg_next;
    }
    //printf("rgo start: %d rgo end: %d\n",nrgnode->rg_start, nrgnode->rg_end);
-   if (enlist_vm_freerg_list(caller->mm, nrgnode) < 0)
+   if (enlist_vm_freerg_list(caller->mm, nrgnode) < 0){
+    pthread_mutex_unlock(&mmvm_lock);
      return -1;
-   
+   }
  
    caller->mm->symrgtbl[rgid].rg_start = 0;
    caller->mm->symrgtbl[rgid].rg_end = 0;
-   //printf("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss\n");
    return 0;
  }
  
@@ -258,15 +262,18 @@
  int liballoc(struct pcb_t *proc, uint32_t size, uint32_t reg_index)
  {
    /* TODO Implement allocation on vm area 0 */
-   printf("===== PHYSICAL MEMORY AFTER ALLOCATION =====\n");
+   
    //printf("LIBALLOC: PROC size: %d, reg: %d\n",size, reg_index);
    int addr = proc->regs[reg_index];
+    pthread_mutex_lock(&mmvm_lock);
    int ret = __alloc(proc, 0, reg_index, size, &addr);
+   printf("===== PHYSICAL MEMORY AFTER ALLOCATION =====\n");
    #ifdef IODUMP
      printf("PID=%i - Region=%i - Address= %08X - Size= %u byte\n",proc->pid,reg_index,proc->regs[reg_index],size);
    #ifdef PAGETBL_DUMP
      print_pgtbl(proc, 0, -1);
    #endif
+   pthread_mutex_unlock(&mmvm_lock);
      //MEMPHY_dump(proc->mram);
    #endif
    printf("================================================================\n");
@@ -282,6 +289,7 @@
  int libfree(struct pcb_t *proc, uint32_t reg_index)
  {
    /* TODO Implement free region */
+   pthread_mutex_lock(&mmvm_lock);
    printf("===== PHYSICAL MEMORY AFTER DEALLOCATION =====\n");
    printf("PID=%i - Region=%i\n",proc->pid,reg_index);
    if (proc == NULL || reg_index >= PAGING_MAX_SYMTBL_SZ)
@@ -292,6 +300,7 @@
    #ifdef PAGETBL_DUMP
      print_pgtbl(proc, 0, -1);
    #endif
+   pthread_mutex_unlock(&mmvm_lock);
    /* By default using vmaid = 0 */
    printf("================================================================\n");
    return 0;
@@ -452,27 +461,21 @@
    int pgn = PAGING_PGN(addr);
    int off = PAGING_OFFST(addr);
    int fpn;
- 
    //printf("\t write in pgn: %d, off: %d\n",pgn,off);
- 
    //printf("pgn: %i, off: %i\n");
  
    /* Get the page to MEMRAM, swap from MEMSWAP if needed */
    if (pg_getpage(mm, pgn, &fpn, caller) != 0)
      return -1; /* invalid page access */
  
-   int fp = (fpn << PAGING_ADDR_FPN_LOBIT) + off;
+    int fp = (fpn << PAGING_ADDR_FPN_LOBIT) + off;
+  // int fp = fpn * PAGE_SIZE + off;
    //int fpt = PAGING_FPN(fp);
    /* TODO
     *  MEMPHY_write(callerv->mram, phyaddr, value);
     *  MEMPHY WRITE
     *  SYSCALL 17 sys_memmap with SYSMEM_IO_WRITE
     */
-   // int phyaddr
-   // struct sc_regs regs;
-   // regs.a1 = ...
-   // regs.a2 = ...
-   // regs.a3 = ...
    struct sc_regs regs;
    regs.a1 = SYSMEM_IO_WRITE; // Operation type: Write
    regs.a2 = fp;         // Physical address to write to
@@ -480,11 +483,12 @@
    /* SYSCALL 17 sys_memmap */
    if (syscall(caller, 17, &regs) < 0)
      return -1;
+
    // Update data
    // data = (BYTE)
  
    return 0;
- }
+ } 
  
  /*__read - read value in region memory
   *@caller: caller
@@ -514,18 +518,24 @@
      uint32_t offset,    // Source address = [source] + [offset]
      uint32_t *destination)
  {
+  pthread_mutex_lock(&mmvm_lock);
    printf("===== PHYSICAL MEMORY AFTER READING =====\n");
    BYTE data;
    int val = __read(proc, 0, source, offset, &data);
+
    /* TODO update result of reading action*/
-   // destination
+    *destination = data;
  #ifdef IODUMP
    printf("read region=%d offset=%d value=%d ", source, offset, data);
  #ifdef PAGETBL_DUMP
    print_pgtbl(proc, 0, -1); // print max TBL
+   printf("================================================================\n");
+
+   pthread_mutex_unlock(&mmvm_lock);
  #endif
    MEMPHY_dump(proc->mram);
  #endif
+
    return val;
  }
  
@@ -539,14 +549,15 @@
   */
  int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
  { 
-   int addr = caller->regs[rgid];
-   //printf("addr: %i\n",addr);
-   pg_setval(caller->mm, addr + offset, value, caller);
-   int pgn = PAGING_PGN(addr&offset);
-   int fpn;
+   int addr = caller->regs[rgid] + offset;
+   //printf("addr: %i\n",addr+offset);
+   pg_setval(caller->mm, addr, value, caller);
+
+  // int pgn = PAGING_PGN(addr&offset);
+  // int fpn;
    //printf("page: %d fpn: %d\n");
-   if (pg_getpage(caller->mm, pgn, &fpn, caller) != 0) return -1;
-   caller->regs[rgid] = (fpn << PAGING_ADDR_FPN_LOBIT) + offset;
+   //if (pg_getpage(caller->mm, pgn, &fpn, caller) != 0) return -1;
+  // caller->regs[rgid] = (fpn << PAGING_ADDR_FPN_LOBIT) + offset;
    //printf("caller->regs[rgid]: %i\n", caller->regs[rgid]);
    return 0;
  }
@@ -558,6 +569,7 @@
      uint32_t destination, // Index of destination register
      uint32_t offset)
  {
+  pthread_mutex_lock(&mmvm_lock);
  printf("===== PHYSICAL MEMORY AFTER WRITING =====\n");
  #ifdef IODUMP
    printf("write region=%d offset=%d value=%d\n", destination, offset, data);
@@ -567,9 +579,11 @@
  #ifdef PAGETBL_DUMP
    // printf("got");
    print_pgtbl(proc, 0, -1); // print max TBL
-  
+   printf("================================================================\n");
+   pthread_mutex_unlock(&mmvm_lock);
    MEMPHY_dump(proc->mram);
  #endif
+
    return ret;
  }
  

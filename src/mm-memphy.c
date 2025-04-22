@@ -8,12 +8,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+ #include <pthread.h>
 /*
  *  MEMPHY_mv_csr - move MEMPHY cursor
  *  @mp: memphy struct
  *  @offset: offset
  */
+static pthread_mutex_t dump_lock;
 int MEMPHY_mv_csr(struct memphy_struct *mp, int offset)
 {
    int numstep = 0;
@@ -101,10 +102,10 @@ int MEMPHY_seq_write(struct memphy_struct *mp, int addr, BYTE value)
 int MEMPHY_write(struct memphy_struct *mp, int addr, BYTE data)
 {
    if (mp == NULL)
-      return -1;
+   return -1;
    if (mp->rdmflg){
       mp->storage[addr] = data;
-      //printf("Write %d to addr %d\n", data, addr);
+     // printf("Write %d to addr %d\n", (int)data, addr);
    }
    else {/* Sequential access device */
       return MEMPHY_seq_write(mp, addr, data);
@@ -182,16 +183,19 @@ int MEMPHY_dump(struct memphy_struct *mp)
 if (mp == NULL || mp->storage == NULL) {
    return -1;
 }
-printf("================================================================\n");
+pthread_mutex_lock(&mmvm_lock);
+
   printf("===== PHYSICAL MEMORY DUMP =====\n");
-    uint32_t* word_storage = (uint32_t*)mp->storage;
+    BYTE* word_storage = (BYTE*)mp->storage;
     int i;
-    for (i = 0; i < mp->maxsz / 4; i++){
-        if (word_storage[i] != 0)
-        printf("BYTE %08x: %d\n", i * 4, word_storage[i]);
+    for (i = 0; i < mp->maxsz/4; i++){
+        if (word_storage[i] != 0 && word_storage[i] != 255){
+         printf("BYTE %08x: %d\n", i, (BYTE)word_storage[i]);
+        }
 	}
    printf("===== PHYSICAL MEMORY END-DUMP =====\n");
    printf("================================================================\n");
+   pthread_mutex_unlock(&mmvm_lock);
 
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)

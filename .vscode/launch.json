@@ -2,25 +2,15 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "C/C++ Runner: Debug Session",
-            "type": "lldb",
-            "request": "launch",
-            "args": [],
-            "cwd": "/Users/dangchauanh/Downloads/ossim_sierra/src",
-            "program": "/Users/dangchauanh/Downloads/ossim_sierra/src/build/Debug/outDebug"
-        },
-        {
-            "name": "C/C++: gcc build and debug active file",
+            "name": "Debug OS Binary",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${fileDirname}/${fileBasenameNoExtension}",
-            "args": [],
+            "program": "${workspaceFolder}/os",
+            "args": ["os_syscall"],
+            "cwd": "${workspaceFolder}",
             "stopAtEntry": false,
-            "cwd": "${fileDirname}",
-            "environment": [],
-            "externalConsole": false,
-            "MIMode": "lldb",
-            "preLaunchTask": "C/C++: gcc build active file"
+            "MIMode": "gdb",
+            "externalConsole": false
         }
     ]
 }

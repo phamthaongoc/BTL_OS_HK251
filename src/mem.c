@@ -18,7 +18,7 @@ static struct {
 static pthread_mutex_t mem_lock;
 
 void init_mem(void) {
-	printf("init mem\n");
+	//printf("init mem\n");
 	memset(_mem_stat, 0, sizeof(*_mem_stat) * NUM_PAGES);
 	memset(_ram, 0, sizeof(BYTE) * RAM_SIZE);
 	pthread_mutex_init(&mem_lock, NULL);

@@ -1,0 +1,6 @@
+0 5
+alloc 100 0
+write 2 0 0
+free 0
+alloc 780 0
+read 0 0 0

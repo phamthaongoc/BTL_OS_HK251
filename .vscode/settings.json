@@ -68,5 +68,6 @@
     "stdlib.h": "c",
     "*.lst": "c",
     "libmem.h": "c"
-  }
+  },
+  "C_Cpp.default.compilerPath": "/usr/bin/gcc"
 }

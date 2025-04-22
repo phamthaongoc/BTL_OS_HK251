@@ -89,7 +89,7 @@ int vmap_page_range(struct pcb_t *caller,           // process call
 {                              
   //printf("\t \t Vmap_page_range:\t addr: %i\t pgnum: %i\n",addr, pgnum);                     // no guarantee all given pages are mapped
   struct framephy_struct *fpit = caller->mram->free_fp_list;
-  printf("fpit: %d\n", fpit->fpn);
+  //printf("fpit: %d\n", fpit->fpn);
   int pgit = 0;
   int pgn = PAGING_PGN(addr);
   //printf("pgn: %i\n", pgn);
