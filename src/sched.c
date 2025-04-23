@@ -102,21 +102,21 @@ void put_proc(struct pcb_t * proc) {
 	proc->running_list = & running_list;
 
 	/* TODO: put running proc to running_list */
-	 pthread_mutex_lock(&queue_lock);
-	// enqueue(&ready_queue, proc);
-	// 
-	for (int i = 0; i < running_list.size; i++) {
-		if (running_list.proc[i]->pid == proc->pid) {
+	  pthread_mutex_lock(&queue_lock);
+	
+	 for (int i = 0; i < running_list.size; i++) {
+	 	if (running_list.proc[i]->pid == proc->pid) {
+			
 			for (int j = i; j < running_list.size - 1; j++) {
 				running_list.proc[j] = running_list.proc[j + 1];
 			}
 			running_list.size--;
 			running_list.proc[running_list.size] = NULL;
 			break;
-		}
-	}
+	 	}
+	 }
 	
-	pthread_mutex_unlock(&queue_lock);
+	 pthread_mutex_unlock(&queue_lock);
 
 	return put_mlq_proc(proc);
 }
@@ -127,10 +127,6 @@ void add_proc(struct pcb_t * proc) {
 	proc->running_list = & running_list;
 
 	/* TODO: put running proc to running_list */
-	// pthread_mutex_lock(&queue_lock);
-	// enqueue(&ready_queue, proc);
-	// pthread_mutex_unlock(&queue_lock);
-
 	return add_mlq_proc(proc);
 }
 #else

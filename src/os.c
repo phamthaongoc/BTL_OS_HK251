@@ -53,6 +53,7 @@ static void * cpu_routine(void * args) {
 	struct pcb_t * proc = NULL;
 	while (1) {
 		/* Check the status of current process */
+		
 		if (proc == NULL) {
 			/* No process is running, the we load new process from
 		 	* ready queue */
@@ -131,6 +132,7 @@ static void * ld_routine(void * args) {
 #endif
 		printf("\tLoaded a process at %s, PID: %d PRIO: %ld\n",
 			ld_processes.path[i], proc->pid, ld_processes.prio[i]);
+		
 		add_proc(proc);
 
 		free(ld_processes.path[i]);

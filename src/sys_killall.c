@@ -67,9 +67,9 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
     #ifdef MLQ_SCHED
     
     int j = 0; 
-    int ji =0;
     
     while(j < caller->running_list->size){
+   //     printf("caller->running_list->proc[j]: %i\n", caller->running_list->proc[j]->pid);
        proc = caller->running_list->proc[j];
        j++;
        if (proc->pc == proc->code->size) continue;
