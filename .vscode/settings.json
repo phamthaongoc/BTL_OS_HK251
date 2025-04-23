@@ -67,7 +67,9 @@
     "stdio.h": "c",
     "stdlib.h": "c",
     "*.lst": "c",
-    "libmem.h": "c"
+    "libmem.h": "c",
+    "queue.h": "c",
+    "typeinfo": "c"
   },
   "C_Cpp.default.compilerPath": "/usr/bin/gcc"
 }

@@ -22,7 +22,7 @@
  #include <stdlib.h>
  #include <stdio.h>
  #include <pthread.h>
- 
+ static pthread_mutex_t mmvm_lock = PTHREAD_MUTEX_INITIALIZER;
 
  int pg_setval(struct mm_struct *mm, int addr, BYTE value, struct pcb_t *caller);
 
@@ -273,10 +273,12 @@
    #ifdef PAGETBL_DUMP
      print_pgtbl(proc, 0, -1);
    #endif
-   pthread_mutex_unlock(&mmvm_lock);
+   
      //MEMPHY_dump(proc->mram);
    #endif
+   pthread_mutex_unlock(&mmvm_lock);
    printf("================================================================\n");
+   
    return ret;
  }
  
@@ -300,9 +302,11 @@
    #ifdef PAGETBL_DUMP
      print_pgtbl(proc, 0, -1);
    #endif
-   pthread_mutex_unlock(&mmvm_lock);
+  
    /* By default using vmaid = 0 */
+    pthread_mutex_unlock(&mmvm_lock);
    printf("================================================================\n");
+  
    return 0;
  }
  

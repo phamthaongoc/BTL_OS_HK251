@@ -14,7 +14,8 @@
  *  @mp: memphy struct
  *  @offset: offset
  */
-static pthread_mutex_t dump_lock;
+
+static pthread_mutex_t dump_lock = PTHREAD_MUTEX_INITIALIZER;
 int MEMPHY_mv_csr(struct memphy_struct *mp, int offset)
 {
    int numstep = 0;
@@ -183,9 +184,9 @@ int MEMPHY_dump(struct memphy_struct *mp)
 if (mp == NULL || mp->storage == NULL) {
    return -1;
 }
-pthread_mutex_lock(&mmvm_lock);
 
-  printf("===== PHYSICAL MEMORY DUMP =====\n");
+   pthread_mutex_lock(&dump_lock);
+   printf("===== PHYSICAL MEMORY DUMP =====\n");
     BYTE* word_storage = (BYTE*)mp->storage;
     int i;
     for (i = 0; i < mp->maxsz/4; i++){
@@ -195,7 +196,7 @@ pthread_mutex_lock(&mmvm_lock);
 	}
    printf("===== PHYSICAL MEMORY END-DUMP =====\n");
    printf("================================================================\n");
-   pthread_mutex_unlock(&mmvm_lock);
+   pthread_mutex_unlock(&dump_lock);
 
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)

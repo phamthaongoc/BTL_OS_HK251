@@ -13,8 +13,31 @@
 #include "stdio.h"
 #include "../include/libmem.h"
 #include "../include/queue.h"
+#include "pthread.h"
+#include "string.h"
+pthread_mutex_t queue_lock = PTHREAD_MUTEX_INITIALIZER;
 
 /* Ensure the full definition of struct sc_regs is included */
+
+void removeproc(struct queue_t *queue, struct pcb_t *proc) {
+    if (queue == NULL || proc == NULL) {
+        return; 
+    }
+    int found = 0;
+    for (int i = 0; i < queue->size; i++) {
+        if (queue->proc[i] == proc) {
+            found = 1;
+        }
+        if (found && i < queue->size - 1) {
+            queue->proc[i] = queue->proc[i + 1]; 
+        }
+    }
+
+    if (found) {
+        queue->size--; 
+        queue->proc[queue->size] = NULL;
+    }
+}
 
 int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
 {
@@ -23,7 +46,7 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
 
     uint32_t reg_index = regs->a1;
     uint32_t memrg = caller->regs[reg_index];
-    
+    struct pcb_t* proc;
     /* TODO: Get name of the target proc */
     //proc_name = libread..
     int i = 0;
@@ -38,42 +61,47 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
     printf("The procname retrieved from memregionid %d is \"%s\"\n", reg_index, proc_name);
     /* TODO: Traverse proclist to terminate the proc
     *       stcmp to check the process match proc_name
-    */
+    */ 
+   
     #ifdef MLQ_SCHED
-    int killed_count = 0;
-    for (int p = 0; p < MAX_PRIO; p++) {
-        struct queue_t *q = &caller->mlq_ready_queue[p];
-        if (empty(q))
-            continue;
-        
-        int i = 0;
-        while (i < q->size) {
-            if (q->proc[i] == NULL) {
-                i++;
-                continue;
-            }
-            int match = 1;
-            int j = 0;
-            while (proc_name[j] != '\0' || q->proc[i]->path[j] != '\0') {
-                if (proc_name[j] != q->proc[i]->path[j]) {
-                    match = 0;
-                    break;
-                }
-                j++;
-            }
-            if (match) {
-                printf("Terminating process PID: %d, name: %s\n", q->proc[i]->pid, q->proc[i]->path);
-                for (int k = i; k < q->size - 1; k++) {
-                    q->proc[k] = q->proc[k + 1];
-                }
-                q->size--;
-                killed_count++;
-            } else {
-                i++;
-            }
-        }
+    pthread_mutex_lock(&queue_lock);
+    int j = 0; 
+    while(j < caller->running_list->size){
+       proc = caller->running_list->proc[j];
+       
+       char *pathsp = strrchr(proc->path, '/');
+       char *cname = pathsp ? pathsp + 1 : proc->path;
+       
+       if (strcmp(cname, proc_name) == 0) {
+           //printf("Process %d terminated with name \"%s\"\n", proc->pid, proc_name);
+           proc->pc = proc->code->size;
+           removeproc(caller->running_list, proc); 
+           continue;
+       }
+       j++;
     }
-    printf("Total %d processes terminated with name \"%s\"\n", killed_count, proc_name);
-#endif
+    pthread_mutex_unlock(&queue_lock);
+
+    for (int prio = 0; prio < MAX_PRIO; prio++) {
+        pthread_mutex_lock(&queue_lock);
+        for (int i = 0; i < caller->mlq_ready_queue[prio].size; ) {
+            proc = caller->mlq_ready_queue[prio].proc[i];
+            char *pathsp = strrchr(proc->path, '/');
+            char *cname = pathsp ? pathsp + 1 : proc->path;
+ 
+            if (strcmp(cname, proc_name) == 0) {
+                printf("Process name \"%s\" pid %d terminated from priority %d queue\n",proc_name, proc->pid, prio);
+                proc->pc = proc->code->size;
+                removeproc(&caller->mlq_ready_queue[prio], proc);
+                continue; 
+            }
+            i++;
+        }
+        pthread_mutex_unlock(&queue_lock);
+    }
+    
+    #endif
     return 0; 
 }
+
+
