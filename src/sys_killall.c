@@ -49,6 +49,7 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
     struct pcb_t* proc;
     /* TODO: Get name of the target proc */
     //proc_name = libread..
+    pthread_mutex_lock(&queue_lock);
     int i = 0;
     while (data != (BYTE)-1 && i < (int)(sizeof(proc_name) - 1)) {
         libread(caller, memrg, i, &data);
@@ -64,26 +65,26 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
     */ 
    
     #ifdef MLQ_SCHED
-    pthread_mutex_lock(&queue_lock);
+    
     int j = 0; 
+    int ji =0;
+    
     while(j < caller->running_list->size){
        proc = caller->running_list->proc[j];
-       
+       j++;
+       if (proc->pc == proc->code->size) continue;
        char *pathsp = strrchr(proc->path, '/');
        char *cname = pathsp ? pathsp + 1 : proc->path;
-       
        if (strcmp(cname, proc_name) == 0) {
-           //printf("Process %d terminated with name \"%s\"\n", proc->pid, proc_name);
+           printf("Process %d terminated with name \"%s\"\n", proc->pid, proc_name);
            proc->pc = proc->code->size;
            removeproc(caller->running_list, proc); 
            continue;
        }
-       j++;
     }
-    pthread_mutex_unlock(&queue_lock);
+    
 
     for (int prio = 0; prio < MAX_PRIO; prio++) {
-        pthread_mutex_lock(&queue_lock);
         for (int i = 0; i < caller->mlq_ready_queue[prio].size; ) {
             proc = caller->mlq_ready_queue[prio].proc[i];
             char *pathsp = strrchr(proc->path, '/');
@@ -97,9 +98,9 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
             }
             i++;
         }
-        pthread_mutex_unlock(&queue_lock);
+       
     }
-    
+    pthread_mutex_unlock(&queue_lock);
     #endif
     return 0; 
 }

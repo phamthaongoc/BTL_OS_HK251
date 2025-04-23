@@ -48,18 +48,27 @@ void init_scheduler(void) {
  */
 struct pcb_t * get_mlq_proc(void) {
 	struct pcb_t * proc = NULL;
-	/*TODO: get a process from PRIORITY [ready_queue].
-	 * Remember to use lock to protect the queue.
-	 * */
 	pthread_mutex_lock(&queue_lock);
-	unsigned long prio = 0;
-	while (prio < MAX_PRIO) {
-		if (!empty(&mlq_ready_queue[prio])) {
+	for (unsigned long prio = 0; prio < MAX_PRIO; prio++)
+	{
+		if (!empty(&mlq_ready_queue[prio]) && slot[prio] > 0)
+		{
 			proc = dequeue(&mlq_ready_queue[prio]);
-			slot[prio] --;
-			break;
+			slot[prio]--;
+			pthread_mutex_unlock(&queue_lock);
+			return proc;
 		}
-		prio++;
+	}
+	for (unsigned long prio = 0; prio < MAX_PRIO; prio++)
+	{
+		slot[prio] = MAX_PRIO - prio;
+		if (!empty(&mlq_ready_queue[prio]))
+		{
+			proc = dequeue(&mlq_ready_queue[prio]);
+			slot[prio]--;
+			pthread_mutex_unlock(&queue_lock);
+			return proc;
+		}
 	}
 	pthread_mutex_unlock(&queue_lock);
 	return proc;	
@@ -78,7 +87,13 @@ void add_mlq_proc(struct pcb_t * proc) {
 }
 
 struct pcb_t * get_proc(void) {
-	return get_mlq_proc();
+	struct pcb_t * getproc = get_mlq_proc();
+	if(getproc != NULL){
+		pthread_mutex_lock(&queue_lock);
+		enqueue(&running_list, getproc);
+		pthread_mutex_unlock(&queue_lock);
+	}
+	return getproc;
 }
 
 void put_proc(struct pcb_t * proc) {
@@ -87,8 +102,20 @@ void put_proc(struct pcb_t * proc) {
 	proc->running_list = & running_list;
 
 	/* TODO: put running proc to running_list */
-	pthread_mutex_lock(&queue_lock);
-	enqueue(&running_list, proc);
+	 pthread_mutex_lock(&queue_lock);
+	// enqueue(&ready_queue, proc);
+	// 
+	for (int i = 0; i < running_list.size; i++) {
+		if (running_list.proc[i]->pid == proc->pid) {
+			for (int j = i; j < running_list.size - 1; j++) {
+				running_list.proc[j] = running_list.proc[j + 1];
+			}
+			running_list.size--;
+			running_list.proc[running_list.size] = NULL;
+			break;
+		}
+	}
+	
 	pthread_mutex_unlock(&queue_lock);
 
 	return put_mlq_proc(proc);
@@ -100,9 +127,9 @@ void add_proc(struct pcb_t * proc) {
 	proc->running_list = & running_list;
 
 	/* TODO: put running proc to running_list */
-	pthread_mutex_lock(&queue_lock);
-	enqueue(&running_list, proc);
-	pthread_mutex_unlock(&queue_lock);
+	// pthread_mutex_lock(&queue_lock);
+	// enqueue(&ready_queue, proc);
+	// pthread_mutex_unlock(&queue_lock);
 
 	return add_mlq_proc(proc);
 }
@@ -134,7 +161,6 @@ void put_proc(struct pcb_t * proc) {
 void add_proc(struct pcb_t * proc) {
 	proc->ready_queue = &ready_queue;
 	proc->running_list = & running_list;
-b
 	/* TODO: put running proc to running_list */
 
 	pthread_mutex_lock(&queue_lock);

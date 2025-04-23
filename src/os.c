@@ -91,7 +91,6 @@ static void * cpu_routine(void * args) {
 				id, proc->pid);
 			time_left = time_slot;
 		}
-		
 		/* Run current process */
 		run(proc);
 		time_left--;
@@ -113,15 +112,11 @@ static void * ld_routine(void * args) {
 #endif
 	int i = 0;
 	printf("ld_routine\n");
-	//printf("num_processes: %d\n", num_processes);
 	while (i < num_processes) {
-		//printf("i: %i\n", i);
 		struct pcb_t * proc = load(ld_processes.path[i]);
 #ifdef MLQ_SCHED
 		proc->prio = ld_processes.prio[i];
-		//printf("pro: %i\n", proc->pid);
 #endif
-		//printf("ld_processes.start_time[i]:%d\n", ld_processes.start_time[i]);
 		while (current_time() < ld_processes.start_time[i]) {
 			next_slot(timer_id); 
 		}
@@ -142,7 +137,6 @@ static void * ld_routine(void * args) {
 
 		i++;
 		next_slot(timer_id);
-		//printf("?//?\n");
 		
 	}
 	free(ld_processes.path);
