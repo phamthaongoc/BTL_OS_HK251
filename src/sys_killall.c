@@ -46,16 +46,18 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
 
     uint32_t reg_index = regs->a1;
     uint32_t memrg = caller->regs[reg_index];
+ 
     struct pcb_t* proc;
     /* TODO: Get name of the target proc */
     //proc_name = libread..
     pthread_mutex_lock(&queue_lock);
     int i = 0;
+    uint32_t pi = reg_index + 1;
     while (data != (BYTE)-1 && i < (int)(sizeof(proc_name) - 1)) {
-        libread(caller, memrg, i, &data);
-        if (data == (uint32_t)-1 || data == (BYTE)-1)
+        BYTE val = libread(caller, memrg, i , &pi);
+        if (val == (uint32_t)-1 || val == (BYTE)-1)
             break;
-        proc_name[i] = (char)data;
+        proc_name[i] = (char)val;
         i++;
     }
     proc_name[i] = '\0';  
@@ -65,9 +67,7 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
     */ 
    
     #ifdef MLQ_SCHED
-    
     int j = 0; 
-    
     while(j < caller->running_list->size){
    //     printf("caller->running_list->proc[j]: %i\n", caller->running_list->proc[j]->pid);
        proc = caller->running_list->proc[j];
@@ -82,8 +82,8 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
            continue;
        }
     }
-    
-
+    #endif
+    #ifdef MLQ_SCHED
     for (int prio = 0; prio < MAX_PRIO; prio++) {
         for (int i = 0; i < caller->mlq_ready_queue[prio].size; ) {
             proc = caller->mlq_ready_queue[prio].proc[i];
@@ -100,8 +100,9 @@ int __sys_killall(struct pcb_t *caller, struct sc_regs* regs)
         }
        
     }
-    pthread_mutex_unlock(&queue_lock);
+    
     #endif
+    pthread_mutex_unlock(&queue_lock);
     return 0; 
 }
 

@@ -1,186 +1,1257 @@
 Time slot   0
 ld_routine
-	Loaded a process at input/proc/p0s, PID: 1 PRIO: 0
+	Loaded a process at input/proc/sc2, PID: 1 PRIO: 0
 Time slot   1
 	CPU 0: Dispatched process  1
-Time slot   2
 ===== PHYSICAL MEMORY AFTER ALLOCATION =====
-PID=1 - Region=0 - Address= 00000000 - Size= 300 byte
-print_pgtbl: 0 - 512
-00000000: 80000001
-00000004: 80000000
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
+PID=1 - Region=1 - Address= 00000000 - Size= 100 byte
+print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+Time slot   2
+===== PHYSICAL MEMORY AFTER WRITING =====
+write region=1 offset=0 value=112
+print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+===== PHYSICAL MEMORY END-DUMP =====
 ================================================================
 Time slot   3
 	CPU 0: Put process  1 to run queue
 	CPU 0: Dispatched process  1
-===== PHYSICAL MEMORY AFTER ALLOCATION =====
-PID=1 - Region=4 - Address= 00000000 - Size= 300 byte
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
+===== PHYSICAL MEMORY AFTER WRITING =====
+write region=1 offset=1 value=48
+print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+===== PHYSICAL MEMORY END-DUMP =====
 ================================================================
 Time slot   4
-===== PHYSICAL MEMORY AFTER DEALLOCATION =====
-PID=1 - Region=0
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
+===== PHYSICAL MEMORY AFTER WRITING =====
+write region=1 offset=2 value=115
+print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
 ================================================================
 Time slot   5
 	CPU 0: Put process  1 to run queue
 	CPU 0: Dispatched process  1
 ===== PHYSICAL MEMORY AFTER WRITING =====
-write region=1 offset=20 value=100
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
+write region=1 offset=3 value=255
+print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
 ================================================================
 ===== PHYSICAL MEMORY DUMP =====
-BYTE 00000114: 100
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
 ===== PHYSICAL MEMORY END-DUMP =====
 ================================================================
 Time slot   6
 ===== PHYSICAL MEMORY AFTER READING =====
-read region=1 offset=20 value=100 print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
 ================================================================
 ===== PHYSICAL MEMORY DUMP =====
-BYTE 00000114: 100
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
 ===== PHYSICAL MEMORY END-DUMP =====
 ================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=0 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 0
+===== PHYSICAL MEMORY AFTER READING =====
+read region=0 offset=2 value=115 print_pgtbl: 0 - 256
+00000000: 80000000
+Page Number: 0 -> Frame Number: 0
+================================================================
+===== PHYSICAL MEMORY DUMP =====
+BYTE 00000000: 112
+BYTE 00000001: 48
+BYTE 00000002: 115
+===== PHYSICAL MEMORY END-DUMP =====
+================================================================
+val 115
+The procname retrieved from memregionid 1 is "s"
 Time slot   7
-	CPU 0: Put process  1 to run queue
-	CPU 0: Dispatched process  1
-===== PHYSICAL MEMORY AFTER WRITING =====
-write region=2 offset=20 value=102
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
-================================================================
-===== PHYSICAL MEMORY DUMP =====
-BYTE 00000114: 102
-===== PHYSICAL MEMORY END-DUMP =====
-================================================================
-Time slot   8
-===== PHYSICAL MEMORY AFTER READING =====
-read region=2 offset=20 value=102 print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
-================================================================
-===== PHYSICAL MEMORY DUMP =====
-BYTE 00000114: 102
-===== PHYSICAL MEMORY END-DUMP =====
-================================================================
-Time slot   9
-	CPU 0: Put process  1 to run queue
-	CPU 0: Dispatched process  1
-===== PHYSICAL MEMORY AFTER ALLOCATION =====
-PID=1 - Region=1 - Address= 00000000 - Size= 100 byte
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
-================================================================
-Time slot  10
-===== PHYSICAL MEMORY AFTER WRITING =====
-write region=3 offset=20 value=103
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
-================================================================
-===== PHYSICAL MEMORY DUMP =====
-BYTE 00000114: 103
-===== PHYSICAL MEMORY END-DUMP =====
-================================================================
-Time slot  11
-	CPU 0: Put process  1 to run queue
-	CPU 0: Dispatched process  1
-===== PHYSICAL MEMORY AFTER READING =====
-read region=3 offset=20 value=103 print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
-================================================================
-===== PHYSICAL MEMORY DUMP =====
-BYTE 00000114: 103
-===== PHYSICAL MEMORY END-DUMP =====
-================================================================
-Time slot  12
-Time slot  13
-	CPU 0: Put process  1 to run queue
-	CPU 0: Dispatched process  1
-===== PHYSICAL MEMORY AFTER DEALLOCATION =====
-PID=1 - Region=4
-print_pgtbl: 0 - 1024
-00000000: 80000001
-00000004: 80000000
-00000008: 80000003
-00000012: 80000002
-Page Number: 0 -> Frame Number: 1
-Page Number: 1 -> Frame Number: 0
-Page Number: 2 -> Frame Number: 3
-Page Number: 3 -> Frame Number: 2
-================================================================
-Time slot  14
-Time slot  15
-	CPU 0: Put process  1 to run queue
-	CPU 0: Dispatched process  1
-Time slot  16
-Time slot  17
 	CPU 0: Processed  1 has finished
 	CPU 0 stopped

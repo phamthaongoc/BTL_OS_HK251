@@ -507,11 +507,6 @@
   */
  int __read(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE *data)
  {
-  //  struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
-  //  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  //  printf("READ: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
-  //  if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
-  //    return -1;
   int addr = caller->regs[rgid] + offset;
    pg_getval(caller->mm, addr, data, caller);
  
@@ -528,11 +523,9 @@
   pthread_mutex_lock(&mmvm_lock);
    printf("===== PHYSICAL MEMORY AFTER READING =====\n");
    BYTE data;
-   int val = __read(proc, 0, source, offset, &data);
- // printf("destination:%d\n", *destination);
+  __read(proc, 0, source, offset, &data);
   proc->regs[*destination] = data;
    /* TODO update result of reading action*/
-    *destination = data;
  #ifdef IODUMP
    printf("read region=%d offset=%d value=%d ", source, offset, data);
  #ifdef PAGETBL_DUMP
@@ -541,10 +534,10 @@
 
    pthread_mutex_unlock(&mmvm_lock);
  #endif
-   MEMPHY_dump(proc->mram);
+  MEMPHY_dump(proc->mram);
  #endif
-
-   return val;
+  
+   return data;
  }
  
  /*__write - write a region memory
