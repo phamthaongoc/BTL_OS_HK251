@@ -134,9 +134,11 @@
    {
      //printf("area:rgnode->rg_start:%d \t rgnode->rg_end :%d  \n",rgnode->rg_start, rgnode->rg_end);
      caller->mm->symrgtbl[rgid].rg_start = rgnode->rg_start;
+
      caller->mm->symrgtbl[rgid].rg_end = rgnode->rg_end;
      *alloc_addr = rgnode->rg_start;
      caller->regs[rgid] = *alloc_addr;
+     //printf("caller->regs[rgid]: %d\n", caller->regs[rgid]);
      free(rgnode);
      pthread_mutex_unlock(&mmvm_lock); 
      //printf("Exist free area..\n");
@@ -163,6 +165,7 @@
      caller->mm->symrgtbl[rgid].rg_end = nrgnode->rg_end;
      *alloc_addr = nrgnode->rg_start;
      caller->regs[rgid] = *alloc_addr;
+     //printf("caller1->regs[rgid]: %d\n", caller->regs[rgid]);
      free(nrgnode);
     pthread_mutex_unlock(&mmvm_lock);
      return 0;
@@ -658,23 +661,28 @@
    struct vm_rg_struct *prev_rgit = NULL;
    if (rgit == NULL)
      return -1;
- 
+    //  struct vm_rg_struct *crgit = cur_vma->vm_freerg_list;
+    //  while (crgit != NULL){
+    //   printf("rgit start: %i rgit end: %i\n", crgit->rg_start, crgit->rg_end);
+    //   crgit = crgit->rg_next;
+    //  }
    while (rgit != NULL)
    {
-     int gap = rgit->rg_end - rgit->rg_start;
+     int gap = rgit->rg_end - rgit->rg_start + 1 ;
      //printf("sizez: %d, gap: %d\n",size, gap);
-     //printf("rgit start: %i rgit end: %i\n", rgit->rg_start, rgit->rg_end);
+    // printf("rgit start: %i rgit end: %i\n", rgit->rg_start, rgit->rg_end);
      if (size <= gap)
      {
+      //printf("siza<gap\n");
        //printf("\t\trg_start: %d, rg_end: %d\n", rgit->rg_start, rgit->rg_end);
        newrg->rg_start =rgit->rg_start;
-       newrg->rg_end =rgit->rg_start+size;
+       newrg->rg_end =rgit->rg_start+size-1;
        if (newrg->rg_end == rgit->rg_end){
            if (prev_rgit == NULL) cur_vma->vm_freerg_list = rgit->rg_next;
            else prev_rgit->rg_next = rgit->rg_next;
        }
        else {
-           rgit->rg_start += size;
+           rgit->rg_start += (size - 1);
        }
        //printf("\t\tnewrg->rg_start: %d, newrg->rg_end: %d\n", newrg->rg_start, newrg->rg_end);
        //printf("\t\tend:%d \n",cur_vma->vm_freerg_list->rg_end);
