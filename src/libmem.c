@@ -111,7 +111,7 @@
            }
            free(caller->mswp);
            caller->mswp = NULL;
-           return;
+           //return;
        }
        init_memphy(caller->mswp[i], 2048, 1);
      }
@@ -557,7 +557,7 @@
   */
  int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
  { 
-  struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
+  //struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
   int addr;
   // if (currg== NULL || (currg->rg_start ==0 && currg->rg_end==0)){
      addr = caller->regs[rgid] + offset;

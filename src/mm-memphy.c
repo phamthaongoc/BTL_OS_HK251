@@ -197,6 +197,7 @@ if (mp == NULL || mp->storage == NULL) {
    printf("===== PHYSICAL MEMORY END-DUMP =====\n");
    printf("================================================================\n");
    pthread_mutex_unlock(&dump_lock);
+   return 0;
 
 }
 int MEMPHY_put_freefp(struct memphy_struct *mp, int fpn)
