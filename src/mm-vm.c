@@ -122,7 +122,7 @@ int inc_vma_limit(struct pcb_t *caller, int vmaid, int inc_sz)
  // printf("\t\t area start: %ld \t area end: %ld \n", area->rg_start, area->rg_end);
 
   
-  struct vm_rg_struct *free_rg = init_vm_rg(area->rg_end, cur_vma->sbrk);
+  struct vm_rg_struct *free_rg = init_vm_rg(area->rg_end, cur_vma->sbrk-1);
  // printf("\t\t\t freerg start: %ld \t freerg end: %ld \n", free_rg->rg_start, free_rg->rg_end);
   enlist_vm_rg_node(&cur_vma->vm_freerg_list, free_rg);
   
