@@ -507,13 +507,13 @@
   */
  int __read(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE *data)
  {
-   struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
-   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
-  // printf("READ: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
-   if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
-     return -1;
- 
-   pg_getval(caller->mm, currg->rg_start + offset, data, caller);
+  //  struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
+  //  struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
+  //  printf("READ: currg start: %d, currg end: %d\n",currg->rg_start, currg->rg_end);
+  //  if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
+  //    return -1;
+  int addr = caller->regs[rgid] + offset;
+   pg_getval(caller->mm, addr, data, caller);
  
    return 0;
  }
@@ -529,7 +529,8 @@
    printf("===== PHYSICAL MEMORY AFTER READING =====\n");
    BYTE data;
    int val = __read(proc, 0, source, offset, &data);
-
+ // printf("destination:%d\n", *destination);
+  proc->regs[*destination] = data;
    /* TODO update result of reading action*/
     *destination = data;
  #ifdef IODUMP
@@ -556,7 +557,14 @@
   */
  int __write(struct pcb_t *caller, int vmaid, int rgid, int offset, BYTE value)
  { 
-   int addr = caller->regs[rgid] + offset;
+  struct vm_rg_struct *currg = get_symrg_byid(caller->mm, rgid);
+  int addr;
+  // if (currg== NULL || (currg->rg_start ==0 && currg->rg_end==0)){
+     addr = caller->regs[rgid] + offset;
+  // }
+  // else {
+  //  addr = currg->rg_start + offset;
+  // }
    //printf("addr: %i\n",addr+offset);
    pg_setval(caller->mm, addr, value, caller);
 
